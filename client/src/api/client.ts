@@ -23,6 +23,9 @@ import {
 } from './offlineEngine';
 
 const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
+const isStaticHost =
+  typeof window !== 'undefined' &&
+  (isFileProtocol || window.location.hostname.endsWith('.github.io'));
 const API_BASE = isFileProtocol ? 'http://127.0.0.1:5175' : '';
 
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -39,7 +42,7 @@ export async function fetchSamples(): Promise<{
   resumes: SampleResume[];
   jobDescriptions: SampleJobDescription[];
 }> {
-  if (isFileProtocol) {
+  if (isStaticHost) {
     return offlineFetchSamples();
   }
   try {
@@ -51,7 +54,10 @@ export async function fetchSamples(): Promise<{
 
 export async function parseUploadedFile(file: File): Promise<{ parsed: ParsedResume }> {
   const lower = file.name.toLowerCase();
-  if (isFileProtocol && !lower.endsWith('.pdf')) {
+  if (isStaticHost && !lower.endsWith('.pdf')) {
+    return offlineParseFile(file);
+  }
+  if (isStaticHost && lower.endsWith('.pdf') && !isFileProtocol) {
     return offlineParseFile(file);
   }
   try {
@@ -73,7 +79,7 @@ export async function analyzeResume(payload: {
   redactPii?: boolean;
   llmConfig: LlmConfig | null;
 }): Promise<FullAnalysisReport> {
-  if (isFileProtocol) {
+  if (isStaticHost) {
     return offlineAnalyzeResume(payload);
   }
   try {
@@ -93,7 +99,7 @@ export async function regenerateBullet(payload: {
   trackId: string;
   llmConfig: LlmConfig | null;
 }) {
-  if (isFileProtocol) {
+  if (isStaticHost) {
     return offlineRegenerateBullet(payload);
   }
   try {
@@ -117,7 +123,7 @@ export async function regenerateStudio(payload: {
   tone: string;
   llmConfig: LlmConfig | null;
 }): Promise<{ studio: CareerStudioData }> {
-  if (isFileProtocol) {
+  if (isStaticHost) {
     return offlineRegenerateStudio(payload);
   }
   try {
@@ -135,7 +141,7 @@ export async function evaluatePracticeAnswer(
   question: InterviewQuestion,
   answerText: string,
 ): Promise<{ evaluation: AnswerEvaluation }> {
-  if (isFileProtocol) {
+  if (isStaticHost) {
     return offlineEvaluatePracticeAnswer(question, answerText);
   }
   try {
@@ -157,7 +163,7 @@ export async function rankResumesBatch(payload: {
   blindMode?: boolean;
 }): Promise<{ ranked: RankedCandidate[]; totalCandidates: number }> {
   const hasPdf = payload.files.some((f) => /\.pdf$/i.test(f.name));
-  if (isFileProtocol && !hasPdf) {
+  if (isStaticHost && (!hasPdf || !isFileProtocol)) {
     return offlineRankResumesBatch(payload);
   }
   try {
@@ -187,7 +193,7 @@ export async function fetchWorkspaceState(): Promise<{
   revisions: ResumeRevision[];
   shortlists: SavedShortlist[];
 } | null> {
-  if (isFileProtocol) return null;
+  if (isStaticHost) return null;
   try {
     return await requestJson('/api/workspace');
   } catch {
@@ -196,7 +202,7 @@ export async function fetchWorkspaceState(): Promise<{
 }
 
 export async function persistWorkspaceRevision(revision: ResumeRevision): Promise<ResumeRevision[] | null> {
-  if (isFileProtocol) return null;
+  if (isStaticHost) return null;
   try {
     const res = await requestJson<{ revisions: ResumeRevision[] }>('/api/workspace/revisions', {
       method: 'POST',
@@ -210,7 +216,7 @@ export async function persistWorkspaceRevision(revision: ResumeRevision): Promis
 }
 
 export async function clearWorkspaceRevisions(): Promise<void> {
-  if (isFileProtocol) return;
+  if (isStaticHost) return;
   try {
     await requestJson('/api/workspace/revisions', { method: 'DELETE' });
   } catch {
@@ -223,7 +229,7 @@ export async function persistWorkspaceShortlist(shortlist: {
   trackId: string;
   ranked: RankedCandidate[];
 }): Promise<SavedShortlist[] | null> {
-  if (isFileProtocol) return null;
+  if (isStaticHost) return null;
   try {
     const res = await requestJson<{ shortlists: SavedShortlist[] }>('/api/workspace/shortlists', {
       method: 'POST',
