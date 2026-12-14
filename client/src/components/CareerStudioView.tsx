@@ -1,0 +1,316 @@
+import { useState } from 'react';
+import { Calendar, Check, Copy, Download, FileText, MessageSquare, RefreshCw, Sparkles } from 'lucide-react';
+import type { AnswerEvaluation, FullAnalysisReport, LlmConfig } from '../types/resume';
+import { evaluatePracticeAnswer, regenerateStudio } from '../api/client';
+import { downloadTextFile } from '../utils/exportReport';
+
+interface CareerStudioViewProps {
+  report: FullAnalysisReport;
+  resumeText: string;
+  jdText: string;
+  llmConfig: LlmConfig | null;
+}
+
+export function CareerStudioView({
+  report,
+  resumeText,
+  jdText,
+  llmConfig,
+}: CareerStudioViewProps) {
+  const [studio, setStudio] = useState(report.studio);
+  const [coverLetterDraft, setCoverLetterDraft] = useState(report.studio.coverLetter);
+  const [tone, setTone] = useState(report.studio.tone || 'confident');
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [evaluations, setEvaluations] = useState<Record<string, AnswerEvaluation>>({});
+  const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
+
+  const handleToneRegenerate = async (nextTone: string) => {
+    setTone(nextTone);
+    setIsRegenerating(true);
+    try {
+      const res = await regenerateStudio({
+        resumeText,
+        jdText,
+        trackId: report.match.track.id,
+        tone: nextTone,
+        llmConfig,
+      });
+      setStudio(res.studio);
+      setCoverLetterDraft(res.studio.coverLetter);
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const copyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1400);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  const handleEvaluateAnswer = async (questionId: string) => {
+    const q = report.interviewQuestions.find((item) => item.id === questionId);
+    if (!q) return;
+    setEvaluatingId(questionId);
+    try {
+      const res = await evaluatePracticeAnswer(q, answers[questionId] || '');
+      setEvaluations((prev) => ({ ...prev, [questionId]: res.evaluation }));
+    } finally {
+      setEvaluatingId(null);
+    }
+  };
+
+  return (
+    <div className="stack-md">
+      <div className="grid-2">
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Sparkles size={17} color="var(--accent)" />
+              Tailored Professional Summaries
+            </h3>
+            <span className="pill pill-accent">Role: {studio.targetRole}</span>
+          </div>
+
+          {studio.summaries.map((s) => (
+            <div
+              key={s.id}
+              style={{
+                border: '1px solid var(--border)',
+                borderRadius: 10,
+                padding: '11px 13px',
+                background: 'var(--bg-elevated)',
+              }}
+            >
+              <div className="row-between" style={{ marginBottom: 6 }}>
+                <strong style={{ fontSize: '0.86rem' }}>{s.title}</strong>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => copyText(s.id, s.text)}
+                >
+                  {copiedId === s.id ? <Check size={13} /> : <Copy size={13} />}
+                  {copiedId === s.id ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <div style={{ fontSize: '0.86rem' }}>{s.text}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <FileText size={17} color="var(--teal)" />
+              Role-Aligned Cover Letter Draft
+            </h3>
+            <div className="row-gap">
+              <select
+                aria-label="Cover Letter Tone"
+                className="select"
+                style={{ width: 'auto', padding: '5px 10px', fontSize: '0.8rem' }}
+                value={tone}
+                onChange={(e) => handleToneRegenerate(e.target.value)}
+              >
+                <option value="confident">Tone: Confident &amp; Direct</option>
+                <option value="collaborative">Tone: Warm &amp; Collaborative</option>
+                <option value="technical">Tone: Technical Specialist</option>
+              </select>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={isRegenerating}
+                onClick={() => handleToneRegenerate(tone)}
+              >
+                <RefreshCw size={13} />
+                {isRegenerating ? 'Drafting...' : 'Refresh'}
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            aria-label="Editable Cover Letter"
+            className="textarea"
+            style={{ minHeight: 280, fontFamily: 'inherit', fontSize: '0.86rem' }}
+            value={coverLetterDraft}
+            onChange={(e) => setCoverLetterDraft(e.target.value)}
+          />
+
+          <div className="row-gap">
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => copyText('cover-letter', coverLetterDraft)}
+            >
+              {copiedId === 'cover-letter' ? <Check size={13} /> : <Copy size={13} />}
+              {copiedId === 'cover-letter' ? 'Copied Cover Letter' : 'Copy Cover Letter'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => downloadTextFile('cover-letter.txt', coverLetterDraft)}
+            >
+              <Download size={13} /> Download .TXT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card stack-sm">
+        <div className="row-between">
+          <div>
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Calendar size={17} color="var(--teal)" />
+              30-60-90 Day Role Ramp-Up &amp; Skill-Gap Roadmap
+            </h3>
+            <p className="muted" style={{ margin: 0, fontSize: '0.83rem' }}>
+              Tailored onboarding &amp; upskilling plan combining your matched strengths with your highest-priority JD skill gaps.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() =>
+              copyText(
+                'ramp-up',
+                report.rampUpPlan
+                  .map((p) => `## ${p.phase}: ${p.focus}\n${p.goals.map((g) => `- ${g}`).join('\n')}`)
+                  .join('\n\n'),
+              )
+            }
+          >
+            {copiedId === 'ramp-up' ? <Check size={13} /> : <Copy size={13} />}
+            {copiedId === 'ramp-up' ? 'Copied Plan' : 'Copy 30-60-90 Plan'}
+          </button>
+        </div>
+        <div className="grid-3">
+          {report.rampUpPlan.map((phase) => (
+            <div
+              key={phase.phase}
+              style={{
+                border: '1px solid var(--border)',
+                borderRadius: 10,
+                padding: '12px 14px',
+                background: 'var(--bg-elevated)',
+              }}
+            >
+              <span className="pill pill-accent" style={{ marginBottom: 6 }}>{phase.phase}</span>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: 6 }}>{phase.focus}</div>
+              <ul style={{ margin: '0 0 0 16px', padding: 0, fontSize: '0.81rem' }} className="muted">
+                {phase.goals.map((g, idx) => (
+                  <li key={idx} style={{ marginBottom: 4 }}>{g}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card stack-sm">
+        <div className="row-between">
+          <div>
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <MessageSquare size={17} color="var(--accent)" />
+              Personalized Interview Question Predictor &amp; STAR Practice
+            </h3>
+            <p className="muted" style={{ margin: 0, fontSize: '0.83rem' }}>
+              Generated from your listed projects, roles, and identified skill gaps—test your answers below for instant STAR &amp; keyword scoring.
+            </p>
+          </div>
+          <span className="pill pill-muted">{report.interviewQuestions.length} Questions</span>
+        </div>
+
+        <div className="stack-sm">
+          {report.interviewQuestions.map((q) => {
+            const ev = evaluations[q.id];
+            return (
+              <div
+                key={q.id}
+                style={{
+                  border: '1px solid var(--border)',
+                  borderRadius: 12,
+                  padding: '14px 16px',
+                  background: 'var(--bg-elevated)',
+                }}
+              >
+                <div className="row-between" style={{ marginBottom: 6 }}>
+                  <div className="row-gap">
+                    <span className="pill pill-accent">{q.category}</span>
+                    <span className="pill pill-muted">{q.difficulty}</span>
+                    <span className="dim" style={{ fontSize: '0.78rem' }}>{q.sourceAnchor}</span>
+                  </div>
+                </div>
+
+                <div style={{ fontWeight: 700, fontSize: '0.94rem', marginBottom: 6 }}>
+                  {q.question}
+                </div>
+                <div className="muted" style={{ fontSize: '0.81rem', marginBottom: 8 }}>
+                  <strong>Interviewer Intent:</strong> {q.intent}
+                </div>
+
+                <details style={{ marginBottom: 10 }}>
+                  <summary style={{ cursor: 'pointer', fontSize: '0.82rem', color: 'var(--teal)', fontWeight: 600 }}>
+                    View STAR Coaching Hints &amp; Expected Keywords
+                  </summary>
+                  <ul style={{ margin: '6px 0 4px 18px', fontSize: '0.81rem' }} className="muted">
+                    {q.starFramework.map((step, i) => (
+                      <li key={i}>{step}</li>
+                    ))}
+                  </ul>
+                  <div className="chip-wrap" style={{ marginTop: 6 }}>
+                    {q.expectedKeywords.map((kw) => (
+                      <span key={kw} className="pill pill-muted">{kw}</span>
+                    ))}
+                  </div>
+                </details>
+
+                <div className="stack-sm">
+                  <textarea
+                    aria-label={`Practice answer for ${q.id}`}
+                    className="textarea"
+                    style={{ minHeight: 82, fontFamily: 'inherit', fontSize: '0.84rem' }}
+                    placeholder="Draft your STAR response here to get instant coaching feedback..."
+                    value={answers[q.id] || ''}
+                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                  />
+                  <div className="row-between">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-teal"
+                      disabled={evaluatingId === q.id || !(answers[q.id] || '').trim()}
+                      onClick={() => handleEvaluateAnswer(q.id)}
+                    >
+                      {evaluatingId === q.id ? 'Checking...' : 'Check STAR & Keyword Coverage'}
+                    </button>
+                    {ev && (
+                      <div className="row-gap">
+                        <span className={`pill ${ev.score >= 75 ? 'pill-green' : ev.score >= 55 ? 'pill-amber' : 'pill-red'}`}>
+                          Practice Score: {ev.score}/100 ({ev.wordCount} words)
+                        </span>
+                        <span className="pill pill-muted">
+                          S:{ev.starCoverage.situation ? '✓' : '·'} A:{ev.starCoverage.action ? '✓' : '·'} R:{ev.starCoverage.result ? '✓' : '·'} Metrics:{ev.starCoverage.metric ? '✓' : '·'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  {ev && (
+                    <div className="muted" style={{ fontSize: '0.81rem' }}>
+                      {ev.feedback.join(' ')}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

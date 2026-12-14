@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build artifacts (root standalone index.html is kept for zero-setup usage)
+client/dist/
+
+# Local runtime state & logs
+server/data/
+*.log
+npm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
