@@ -406,3 +406,20 @@ test('Full analysis generates 30-60-90 ramp-up plan and Blind Mode redacts ident
   assert.ok(blindRanked.every((r) => r.candidateName.startsWith('Blind Applicant #')));
   assert.ok(blindRanked.every((r) => r.email === '[REDACTED]'));
 });
+
+test('Skill classifier separates technical vs non-technical skills and recommends roles & courses', () => {
+  const junior = SAMPLE_DATA.resumes.find((r) => r.id === 'sample-swe-junior');
+  const jdSwe = SAMPLE_DATA.jobDescriptions[0];
+  const report = runFullAnalysis({
+    resumeText: junior.text,
+    jdText: jdSwe.text,
+    trackId: 'software_dev',
+  });
+
+  assert.ok(report.match.technicalSkills.some((s) => s.canonical === 'React'));
+  assert.ok(report.match.nonTechnicalSkills.some((s) => s.canonical === 'Team Collaboration'));
+  assert.ok(report.recommendedRoles.length === 5);
+  assert.ok(report.recommendedRoles[0].fitScore >= report.recommendedRoles[4].fitScore);
+  assert.ok(report.recommendedCourses.length >= 3);
+  assert.ok(report.recommendedCourses.every((c) => c.title && c.provider && c.url.startsWith('https://')));
+});

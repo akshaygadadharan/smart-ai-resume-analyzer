@@ -1,4 +1,4 @@
-import { CheckCircle2, FileSearch, AlertCircle, PlusCircle } from 'lucide-react';
+import { CheckCircle2, Cpu, FileSearch, AlertCircle, PlusCircle, Users } from 'lucide-react';
 import type { FullAnalysisReport } from '../types/resume';
 
 export function SkillGapView({ report }: { report: FullAnalysisReport }) {
@@ -12,6 +12,52 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
 
   return (
     <div className="stack-md">
+      <div className="grid-2">
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Cpu size={17} color="var(--accent)" />
+              Technical Skills Identified ({match.technicalSkills?.length || 0})
+            </h3>
+            <span className="pill pill-accent">Hard Skills &amp; Tools</span>
+          </div>
+          <div className="chip-wrap">
+            {match.technicalSkills && match.technicalSkills.length > 0 ? (
+              match.technicalSkills.map((s) => (
+                <span key={s.canonical} className="pill pill-accent" title={s.category}>
+                  {s.canonical}
+                </span>
+              ))
+            ) : (
+              <span className="muted">No technical skills identified yet.</span>
+            )}
+          </div>
+        </div>
+
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Users size={17} color="var(--teal)" />
+              Non-Technical &amp; Soft Skills ({match.nonTechnicalSkills?.length || 0})
+            </h3>
+            <span className="pill pill-muted">Leadership, Process &amp; Soft</span>
+          </div>
+          <div className="chip-wrap">
+            {match.nonTechnicalSkills && match.nonTechnicalSkills.length > 0 ? (
+              match.nonTechnicalSkills.map((s) => (
+                <span key={s.canonical} className="pill pill-green" title={s.category}>
+                  {s.canonical}
+                </span>
+              ))
+            ) : (
+              <span className="muted">
+                No explicit non-technical competencies detected (consider highlighting communication, collaboration, or agile ownership).
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="grid-2">
         <div className="card stack-sm">
           <div className="row-between">

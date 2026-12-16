@@ -20,6 +20,7 @@ import {
 import { rankMultipleResumes } from './engine/ranker.mjs';
 import { enhanceWithOptionalLlm } from './engine/llmEnhancer.mjs';
 import { redactResumePii, scanResumeSecurity } from './engine/securityGuard.mjs';
+import { recommendCoursesForGaps, recommendJobRoles } from './engine/careerRecommender.mjs';
 import { createWorkspaceStore } from './storage/workspaceStore.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -80,6 +81,8 @@ export function runFullAnalysis({
   const studio = generateSummariesAndCoverLetter(parsed, match, jdText, 'confident');
   const interviewQuestions = generateInterviewQuestions(parsed, match);
   const rampUpPlan = generateRampUpPlan(parsed, match);
+  const recommendedRoles = recommendJobRoles(parsed, match);
+  const recommendedCourses = recommendCoursesForGaps(match.missingSkills, match.track.id);
 
   return {
     analyzedAt: new Date().toISOString(),
@@ -102,6 +105,8 @@ export function runFullAnalysis({
     studio,
     interviewQuestions,
     rampUpPlan,
+    recommendedRoles,
+    recommendedCourses,
   };
 }
 

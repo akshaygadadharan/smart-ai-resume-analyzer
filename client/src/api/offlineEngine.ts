@@ -13,6 +13,10 @@ import {
 import { rankMultipleResumes } from '../../../server/engine/ranker.mjs';
 import { enhanceWithOptionalLlm } from '../../../server/engine/llmEnhancer.mjs';
 import { redactResumePii, scanResumeSecurity } from '../../../server/engine/securityGuard.mjs';
+import {
+  recommendCoursesForGaps,
+  recommendJobRoles,
+} from '../../../server/engine/careerRecommender.mjs';
 import { extractBasicTextFromPdfBytes, extractTextFromDocxBytes } from '../utils/docxCodec';
 import type {
   AnswerEvaluation,
@@ -96,6 +100,8 @@ export async function offlineAnalyzeResume(payload: {
   const studio = generateSummariesAndCoverLetter(parsed, match, payload.jdText, 'confident');
   const interviewQuestions = generateInterviewQuestions(parsed, match);
   const rampUpPlan = generateRampUpPlan(parsed, match);
+  const recommendedRoles = recommendJobRoles(parsed, match);
+  const recommendedCourses = recommendCoursesForGaps(match.missingSkills, match.track.id);
 
   const report: FullAnalysisReport = {
     analyzedAt: new Date().toISOString(),
@@ -118,6 +124,8 @@ export async function offlineAnalyzeResume(payload: {
     studio,
     interviewQuestions,
     rampUpPlan,
+    recommendedRoles,
+    recommendedCourses,
   };
 
   if (payload.llmConfig?.apiKey || payload.llmConfig?.provider === 'ollama' || payload.llmConfig?.baseUrl) {

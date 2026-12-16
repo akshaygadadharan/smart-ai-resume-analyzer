@@ -220,7 +220,23 @@ export const SKILL_CLUSTERS = [
   { canonical: 'CRM & Lifecycle (HubSpot / Salesforce)', category: 'Marketing & Growth', aliases: ['hubspot', 'salesforce', 'marketo', 'lifecycle marketing', 'crm', 'email automation'] },
   { canonical: 'Paid Acquisition & ROAS', category: 'Marketing & Growth', aliases: ['paid acquisition', 'google ads', 'meta ads', 'roas', 'cac', 'ppc'] },
   { canonical: 'Conversion Rate Optimization (CRO)', category: 'Marketing & Growth', aliases: ['cro', 'conversion rate optimization', 'landing page optimization', 'funnel optimization'] },
+
+  // Non-Technical & Interpersonal Soft Skills
+  { canonical: 'Communication & Presentation', category: 'Soft & Leadership', aliases: ['communication', 'presentations', 'public speaking', 'written communication', 'documentation', 'technical writing'] },
+  { canonical: 'Problem Solving & Critical Thinking', category: 'Soft & Leadership', aliases: ['problem solving', 'problem-solving', 'critical thinking', 'troubleshooting', 'root cause analysis', 'analytical thinking'] },
+  { canonical: 'Team Collaboration', category: 'Soft & Leadership', aliases: ['collaboration', 'collaborated', 'teamwork', 'team player', 'partnered', 'pair programming'] },
+  { canonical: 'Time Management & Prioritization', category: 'Soft & Leadership', aliases: ['time management', 'prioritization', 'multitasking', 'deadline', 'ownership'] },
+  { canonical: 'Negotiation & Client Advisory', category: 'Soft & Leadership', aliases: ['negotiation', 'client management', 'client facing', 'advisory', 'conflict resolution'] },
 ];
+
+export const NON_TECHNICAL_CATEGORIES = new Set([
+  'Soft & Leadership',
+  'Management & Process',
+]);
+
+export function classifySkillKind(category = '') {
+  return NON_TECHNICAL_CATEGORIES.has(category) ? 'non_technical' : 'technical';
+}
 
 export const STRONG_ACTION_VERBS = new Set([
   'accelerated', 'architected', 'automated', 'built', 'championed', 'consolidated',

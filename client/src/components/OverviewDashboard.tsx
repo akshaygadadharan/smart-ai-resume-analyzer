@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Award, CheckSquare, Compass, Sliders, Square, TrendingUp } from 'lucide-react';
+import { Award, Briefcase, CheckSquare, Compass, GraduationCap, Sliders, Square, TrendingUp } from 'lucide-react';
 import type { FullAnalysisReport } from '../types/resume';
 
 interface OverviewDashboardProps {
@@ -284,6 +284,87 @@ export function OverviewDashboard({ report, onNavigateTab }: OverviewDashboardPr
             <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('studio')}>
               Cover Letter &amp; Interview Prep
             </button>
+            <button type="button" className="btn btn-sm btn-teal" onClick={() => onNavigateTab('careers')}>
+              <GraduationCap size={14} /> Roles &amp; Courses
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Briefcase size={17} color="var(--accent)" />
+              Top Recommended Job Roles
+            </h3>
+            <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('careers')}>
+              View All Roles
+            </button>
+          </div>
+          <div className="stack-sm">
+            {(report.recommendedRoles || []).slice(0, 3).map((r) => (
+              <div
+                key={r.roleId}
+                className="row-between"
+                style={{
+                  padding: '8px 11px',
+                  borderRadius: 9,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: '0.86rem' }}>{r.title}</strong>
+                  <div className="dim" style={{ fontSize: '0.76rem' }}>{r.reason}</div>
+                </div>
+                <span className={`pill ${r.fitScore >= 75 ? 'pill-green' : 'pill-accent'}`}>
+                  {r.fitScore}% Fit
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <GraduationCap size={17} color="var(--teal)" />
+              Skill Balance &amp; Recommended Courses
+            </h3>
+            <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('careers')}>
+              Open Courses ({report.recommendedCourses?.length || 0})
+            </button>
+          </div>
+          <div className="row-gap">
+            <span className="pill pill-accent">
+              Technical Skills: {match.technicalSkills?.length || 0}
+            </span>
+            <span className="pill pill-green">
+              Non-Technical Skills: {match.nonTechnicalSkills?.length || 0}
+            </span>
+          </div>
+          <div className="stack-sm">
+            {(report.recommendedCourses || []).slice(0, 3).map((c) => (
+              <div
+                key={`${c.skill}-${c.title}`}
+                className="row-between"
+                style={{
+                  padding: '8px 11px',
+                  borderRadius: 9,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: '0.84rem' }}>{c.title}</strong>
+                  <div className="dim" style={{ fontSize: '0.75rem' }}>
+                    {c.skill} · {c.provider} ({c.cost})
+                  </div>
+                </div>
+                <span className="pill pill-muted">{c.duration}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

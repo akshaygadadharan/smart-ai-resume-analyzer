@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import {
   BrainCircuit,
+  Briefcase,
   Compass,
   EyeOff,
   FileCheck2,
@@ -41,6 +42,7 @@ import { AtsAuditView } from './components/AtsAuditView';
 import { SkillGapView } from './components/SkillGapView';
 import { BulletCoachView } from './components/BulletCoachView';
 import { CareerStudioView } from './components/CareerStudioView';
+import { CareerRecommendationsView } from './components/CareerRecommendationsView';
 import { RecruiterRankView } from './components/RecruiterRankView';
 import { VersionTrackerView } from './components/VersionTrackerView';
 import { SettingsModal } from './components/SettingsModal';
@@ -70,6 +72,7 @@ type TabId =
   | 'overview'
   | 'ats'
   | 'skills'
+  | 'careers'
   | 'bullets'
   | 'studio'
   | 'ranker'
@@ -320,6 +323,13 @@ export function App() {
       requiresReport: true,
     },
     {
+      id: 'careers',
+      label: 'Careers & Courses',
+      icon: <Briefcase size={15} />,
+      badge: report?.recommendedRoles?.[0] ? `${report.recommendedRoles[0].fitScore}%` : undefined,
+      requiresReport: true,
+    },
+    {
       id: 'bullets',
       label: 'Bullet Rewriter',
       icon: <Wand2 size={15} />,
@@ -454,6 +464,23 @@ export function App() {
         {activeTab === 'ats' && report && <AtsAuditView report={report} />}
 
         {activeTab === 'skills' && report && <SkillGapView report={report} />}
+
+        {activeTab === 'careers' && report && (
+          <CareerRecommendationsView
+            report={report}
+            onSelectTrack={(nextTrackId) => {
+              const matchedJd = sampleJds.find((j) => j.track === nextTrackId)?.text;
+              setTrackId(nextTrackId);
+              if (matchedJd) setJdText(matchedJd);
+              void runDiagnostics({
+                track: nextTrackId,
+                jd: matchedJd || jdText,
+                note: `Switched track to ${nextTrackId}`,
+                switchToOverview: false,
+              });
+            }}
+          />
+        )}
 
         {activeTab === 'bullets' && report && (
           <BulletCoachView

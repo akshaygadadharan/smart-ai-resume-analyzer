@@ -1,4 +1,4 @@
-import { COMPILED_SKILL_CLUSTERS, CAREER_TRACKS, STOP_WORDS } from './taxonomies.mjs';
+import { COMPILED_SKILL_CLUSTERS, CAREER_TRACKS, STOP_WORDS, classifySkillKind } from './taxonomies.mjs';
 
 function stemToken(token) {
   let s = token.toLowerCase();
@@ -81,6 +81,7 @@ function extractSkillMentions(text) {
       found.push({
         canonical: cluster.canonical,
         category: cluster.category,
+        kind: classifySkillKind(cluster.category),
         matchedAlias,
       });
     }
@@ -286,7 +287,10 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
   // Extra resume skills not explicitly in JD (value-add differentiators)
   const bonusSkills = resumeSkills
     .filter((s) => !jdSkillMap.has(s.canonical))
-    .map((s) => ({ skill: s.canonical, category: s.category }));
+    .map((s) => ({ skill: s.canonical, category: s.category, kind: s.kind }));
+
+  const technicalSkills = resumeSkills.filter((s) => s.kind === 'technical');
+  const nonTechnicalSkills = resumeSkills.filter((s) => s.kind === 'non_technical');
 
   return {
     track,
@@ -301,6 +305,8 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
     missingSkills,
     bonusSkills,
     allResumeSkills: resumeSkills,
+    technicalSkills,
+    nonTechnicalSkills,
     candidateRadar,
     benchmarkRadar: track.benchmarkRadar,
     evidenceHighlights,

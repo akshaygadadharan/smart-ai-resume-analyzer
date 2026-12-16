@@ -143,8 +143,25 @@ export interface MatchResult {
   requiredYears: number | null;
   matchedSkills: SkillEval[];
   missingSkills: SkillEval[];
-  bonusSkills: { skill: string; category: string }[];
-  allResumeSkills: { canonical: string; category: string; matchedAlias: string }[];
+  bonusSkills: { skill: string; category: string; kind?: 'technical' | 'non_technical' }[];
+  allResumeSkills: {
+    canonical: string;
+    category: string;
+    kind: 'technical' | 'non_technical';
+    matchedAlias: string;
+  }[];
+  technicalSkills: {
+    canonical: string;
+    category: string;
+    kind: 'technical' | 'non_technical';
+    matchedAlias: string;
+  }[];
+  nonTechnicalSkills: {
+    canonical: string;
+    category: string;
+    kind: 'technical' | 'non_technical';
+    matchedAlias: string;
+  }[];
   candidateRadar: Record<string, number>;
   benchmarkRadar: Record<string, number>;
   evidenceHighlights: EvidenceHighlight[];
@@ -252,6 +269,30 @@ export interface RampUpPhase {
   goals: string[];
 }
 
+export interface RecommendedRole {
+  roleId: string;
+  title: string;
+  trackId: string;
+  fitScore: number;
+  levelLabel: string;
+  summary: string;
+  matchedSkills: string[];
+  missingSkills: string[];
+  reason: string;
+}
+
+export interface CourseRecommendation {
+  skill: string;
+  priority: string;
+  category: string;
+  title: string;
+  provider: string;
+  level: string;
+  duration: string;
+  cost: string;
+  url: string;
+}
+
 export interface FullAnalysisReport {
   analyzedAt: string;
   aiEnhanced?: boolean;
@@ -265,6 +306,8 @@ export interface FullAnalysisReport {
   studio: CareerStudioData;
   interviewQuestions: InterviewQuestion[];
   rampUpPlan: RampUpPhase[];
+  recommendedRoles: RecommendedRole[];
+  recommendedCourses: CourseRecommendation[];
 }
 
 export interface RankedCandidate {

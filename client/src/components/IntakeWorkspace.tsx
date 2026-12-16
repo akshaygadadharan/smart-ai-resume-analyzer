@@ -269,7 +269,7 @@ export function IntakeWorkspace({
           </div>
 
           {parsedPreview.layoutHazards.length > 0 && (
-            <div className="stack-sm">
+            <div className="stack-sm" style={{ marginBottom: 12 }}>
               {parsedPreview.layoutHazards.map((h, i) => (
                 <div
                   key={i}
@@ -288,6 +288,33 @@ export function IntakeWorkspace({
               ))}
             </div>
           )}
+
+          <div className="grid-2" style={{ marginTop: 8 }}>
+            <div className="kpi-card">
+              <div className="kpi-label" style={{ marginBottom: 6 }}>Extracted Education &amp; Certifications</div>
+              <div style={{ fontSize: '0.83rem' }}>
+                <strong>Education:</strong>{' '}
+                {parsedPreview.education.length ? parsedPreview.education.join(' · ') : 'None detected'}
+              </div>
+              <div style={{ fontSize: '0.83rem', marginTop: 4 }}>
+                <strong>Certifications:</strong>{' '}
+                {parsedPreview.certifications.length ? parsedPreview.certifications.join(', ') : 'None detected'}
+              </div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label" style={{ marginBottom: 6 }}>Extracted Projects &amp; Core Skills</div>
+              <div style={{ fontSize: '0.83rem' }}>
+                <strong>Projects:</strong>{' '}
+                {parsedPreview.projects.length
+                  ? parsedPreview.projects.map((p) => p.title).join(', ')
+                  : 'None detected'}
+              </div>
+              <div style={{ fontSize: '0.83rem', marginTop: 4 }}>
+                <strong>Skills ({parsedPreview.skills.length}):</strong>{' '}
+                {parsedPreview.skills.slice(0, 12).join(', ') || 'None detected'}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
