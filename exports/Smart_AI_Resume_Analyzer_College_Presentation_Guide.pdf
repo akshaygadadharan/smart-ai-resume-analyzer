@@ -1,0 +1,172 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 6 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 9374 >>
+stream
+0.04 0.08 0.16 rg 40 744 515 74 re f
+0.01 0.52 0.78 rg 40 744 515 3 re f
+BT /F2 16.5 Tf 1 1 1 rg 1 0 0 1 56 791 Tm (SMART AI RESUME ANALYZER) Tj ET
+BT /F1 9.6 Tf 0.49 0.83 0.99 rg 1 0 0 1 56 774 Tm (Complete Project Explanation: Architecture, Features, Security, NLP & 4-Part Division) Tj ET
+BT /F1 8 Tf 0.8 0.86 0.94 rg 1 0 0 1 56 758 Tm (Generated: 2026-12-17  |  Live: akshaygadadharan.github.io/smart-ai-resume-analyzer  |  CI: 34/34 Pass) Tj ET
+BT /F2 11.2 Tf 0.06 0.09 0.16 rg 1 0 0 1 40 722 Tm (1. Project Vision & Problem Statement) Tj ET
+0.05 0.65 0.91 RG 1.1 w 40 718 m 555 718 l S
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 706 Tm (Smart AI Resume Analyzer is an end-to-end, offline-first, security-hardened career diagnostics and) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 695 Tm (recruitment platform built with React 19, TypeScript, Vite, Node.js \(>=22\), and Express. Traditional) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 684 Tm (ATS resume checkers rely on naive exact-word counts and give candidates a single percentage score) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 673 Tm (without explaining why a resume fails screening or how to fix it.) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 659 Tm (Project Goal: Bridge the gap between candidates and real-world hiring standards by combining) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 648 Tm (multi-format document parsing, deterministic NLP semantic matching, structural ATS formatting audits,) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 637 Tm (AI bullet-point rewriting, career role and course recommendations, tailored interview preparation,) Tj ET
+BT /F1 8.8 Tf 0.2 0.25 0.33 rg 1 0 0 1 40 626 Tm (recruiter multi-resume ranking, and strict cybersecurity boundaries in one unified web platform.) Tj ET
+BT /F2 11.2 Tf 0.06 0.09 0.16 rg 1 0 0 1 40 608 Tm (2. Complete Platform Walkthrough \(All 9 Interactive Views\)) Tj ET
+0.05 0.65 0.91 RG 1.1 w 40 604 m 555 604 l S
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 592 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 592 Tm (1. Intake & Parser) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 581.2 Tm (Accepts PDF, DOCX, TXT, and MD resumes or pasted text alongside a target Job Description \(JD\) and) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 570.7 Tm (Career Track selector. Includes curated Kerala / single-name sample profiles \(e.g., Arjun SWE,) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 560.2 Tm (Ananya Junior Dev, Akshay Cybersecurity\).) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 546.9000000000001 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 546.9000000000001 Tm (2. Overview & Radar + 3D Skill Core) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 536.1000000000001 Tm (Displays overall Role-Fit score, Experience alignment, and a 6-axis Track Benchmark Radar alongside) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 525.6000000000001 Tm (an interactive 3D Holographic Skill Core \(Constellation and Pillar Matrix modes\) plus a What-If) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 515.1000000000001 Tm (Score Simulator showing exact point gains per fix.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 501.8000000000001 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 501.8000000000001 Tm (3. ATS Compatibility Audit) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 491.0000000000001 Tm (Audits 6 dimensions - Contact Completeness, Section Hierarchy, Length Balance, Action Verbs &) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 480.5000000000001 Tm (Metrics, Readability & Cliches, and Layout Hygiene - plus a Plain-Text Ingestion Simulator showing) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 470.0000000000001 Tm (how legacy ATS parsers read the resume.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 456.7000000000001 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 456.7000000000001 Tm (4. Skill Gaps & JD Evidence Highlighter) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 445.9000000000001 Tm (Separates matched technical and non-technical skills from missing high-priority skills using) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 435.4000000000001 Tm (word-boundary NLP matching, renders a section-by-section skill density heatmap, and maps JD lines) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 424.9000000000001 Tm (directly to resume proof.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 411.6000000000001 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 411.6000000000001 Tm (5. Career & Course Recommendations) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 400.80000000000007 Tm (Benchmarks best-fit roles \(ranking Top 5 career matches\), estimates US/global compensation ranges) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 390.30000000000007 Tm (with gap-closure salary upside, and recommends targeted courses for missing skills.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 377.00000000000006 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 377.00000000000006 Tm (6. Bullet-Point Impact Analyzer & Rewriter) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 366.20000000000005 Tm (Evaluates resume bullets for passive phrases, action verbs, and quantified impact, offering 3) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 355.70000000000005 Tm (ready-to-apply rewrites per weak bullet \(Metric-Driven, Ownership & Leadership, ATS) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 345.20000000000005 Tm (Keyword-Aligned\).) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 331.90000000000003 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 331.90000000000003 Tm (7. Career Studio \(Cover Letter & Interview Coach\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 321.1 Tm (Generates customized professional summaries, tone-configurable cover letters, personalized technical) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 310.6 Tm (and behavioral interview questions grounded in listed projects/gaps, mock answer evaluation, and a) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 300.1 Tm (30-60-90 day onboarding plan.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 286.8 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 286.8 Tm (8. Recruiter Ranker & Blind Hiring Mode) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 276 Tm (Ranks up to 15 resumes simultaneously against one JD with side-by-side comparison, optional Blind) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 265.5 Tm (Mode PII redaction \(hiding names/emails/phones to prevent bias\), persistent shortlists, and) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 255 Tm (formula-safe CSV export.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 241.7 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 241.7 Tm (9. Versions & Report Export) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 230.89999999999998 Tm (Tracks resume score improvements across revisions in persistent storage and exports clean) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 220.39999999999998 Tm (downloadable DOCX and diagnostic reports.) Tj ET
+BT /F2 11.2 Tf 0.06 0.09 0.16 rg 1 0 0 1 40 203.09999999999997 Tm (3. End-to-End Architecture & Tech Stack) Tj ET
+0.05 0.65 0.91 RG 1.1 w 40 199.09999999999997 m 555 199.09999999999997 l S
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 187.09999999999997 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 187.09999999999997 Tm (Frontend Stack) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 176.29999999999995 Tm (React 19, TypeScript, Vite 6, Lucide Icons, custom GPU-composited 3D Canvas visualizations) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 165.79999999999995 Tm (\(Neural3DCanvas, CinematicIntro\), and offline static execution \(offlineEngine.ts\) deployed directly) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 155.29999999999995 Tm (on GitHub Pages.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 141.99999999999994 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 141.99999999999994 Tm (Backend Stack & REST APIs) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 131.19999999999993 Tm (Node.js \(>=22.0.0\) + Express 4 exposing /api/health, /api/samples, /api/parse, /api/analyze,) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 120.69999999999993 Tm (/api/rewrite-bullet, /api/generate-studio, /api/evaluate-answer, /api/rank, and /api/workspace/*) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 107.39999999999993 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 107.39999999999993 Tm (Parsing & NLP Pipeline) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 96.59999999999994 Tm (Multi-column PDF bounding-box reconstruction \(pdf-parse columnAwarePageRender\) + DOCX extraction) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 86.09999999999994 Tm (\(mammoth\) -> text normalization & section splitting -> BM25 cosine similarity, stemmed bigrams, and) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 75.59999999999994 Tm (compiled regex clusters across 7 tracks \(Software Dev, Cybersecurity, Data Analytics, Management,) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 65.09999999999994 Tm (Cloud/SRE, Finance, Growth Marketing\).) Tj ET
+0.82 0.86 0.90 RG 0.6 w 40 38 m 555 38 l S
+BT /F1 8 Tf 0.40 0.45 0.52 rg 1 0 0 1 40 26 Tm (Smart AI Resume Analyzer - Complete Project Explanation & Architecture) Tj ET
+BT /F1 8 Tf 0.40 0.45 0.52 rg 1 0 0 1 507 26 Tm (Page 1 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 8 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 5844 >>
+stream
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 800 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 800 Tm (Optional Live AI Enhancement) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 789.2 Tm (Supports per-request OpenAI, Gemini \(x-goog-api-key header\), or local Ollama/LM Studio enhancement) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 778.7 Tm (without ever persisting user API keys to disk.) Tj ET
+BT /F2 11.2 Tf 0.06 0.09 0.16 rg 1 0 0 1 40 761.4000000000001 Tm (4. Cybersecurity Architecture & Engineering Hardening) Tj ET
+0.05 0.65 0.91 RG 1.1 w 40 757.4000000000001 m 555 757.4000000000001 l S
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 745.4000000000001 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 745.4000000000001 Tm (SSRF & DNS-Rebinding TOCTOU Defense \(llmEnhancer.mjs\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 734.6000000000001 Tm (Validates URLs pre- and post-DNS resolution against private IPv4, loopback, cloud metadata) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 724.1000000000001 Tm (\(169.254.169.254\), IPv6 ULA/link-local, and IPv4-mapped ranges; pins sockets to the validated IP) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 713.6000000000001 Tm (\(pinnedNodePost with autoSelectFamily: false for Node 22/24\); blocks 3xx redirects; locks default) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 703.1000000000001 Tm (loopback ports strictly to 11434 \(Ollama\) and 1234 \(LM Studio\).) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 689.8000000000002 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 689.8000000000002 Tm (Prompt-Injection, Upload & PII Protection \(securityGuard.mjs, resumeParser.mjs\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 679.0000000000002 Tm (Validates extensions, MIME types, and binary magic bytes up to 6 MB; strips invisible Unicode and) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 668.5000000000002 Tm (prompt-injection payloads; wraps untrusted text in <untrusted_candidate_data> / <untrusted_jd_data>) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 658.0000000000002 Tm (XML boundaries; scrubs PII before LLM calls when PII Redact is enabled.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 644.7000000000003 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 644.7000000000003 Tm (HTTP Security, Persistence & Error Hygiene \(server/index.mjs, workspaceStore.mjs\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 633.9000000000003 Tm (Enforces strict Content-Security-Policy \(script-src self, style-src self\), gates Origin: null via) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 623.4000000000003 Tm (constant-time LOCAL_ORIGIN_TOKEN verification, logs X-Request-Id correlation IDs while keeping HTTP) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 612.9000000000003 Tm (500 JSON errors opaque, and serializes concurrent workspace.json writes using an in-memory FIFO) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 602.4000000000003 Tm (write queue \(writeChain\) with atomic temp-file renames.) Tj ET
+BT /F2 11.2 Tf 0.06 0.09 0.16 rg 1 0 0 1 40 585.1000000000004 Tm (5. Team Split \(4-Part Structure\), Testing & Deployment) Tj ET
+0.05 0.65 0.91 RG 1.1 w 40 581.1000000000004 m 555 581.1000000000004 l S
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 569.1000000000004 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 569.1000000000004 Tm (Part 1 - Futuristic 3D Frontend, Offline Mode, CI & Testing \(~20%\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 558.3000000000004 Tm (React UI, CinematicIntro, Neural3DCanvas, offlineEngine.ts, and GitHub Actions CI.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 545.0000000000005 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 545.0000000000005 Tm (Part 2 [HARDEST] - Backend Security + NLP Engine + Storage \(~40%, Cybersecurity/Backend Lead\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 534.2000000000005 Tm (Word-boundary NLP engine, SSRF/DNS-pinning LLM gateway, prompt-injection/PII guards, strict CSP, and) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 523.7000000000005 Tm (serialized atomic persistence.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 510.4000000000005 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 510.4000000000005 Tm (Part 3 - ATS Audit, Bullet Coaching, Career Recommender & Ranker \(~25%\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 499.6000000000005 Tm (Scoring rubrics, bullet rewriter, career/course/salary recommendations, cover letters, interview) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 489.1000000000005 Tm (coach, and Blind Mode recruiter ranker.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 475.80000000000047 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 475.80000000000047 Tm (Part 4 - Multi-Format Document Intake & Structural Parsing \(~15%\)) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 465.00000000000045 Tm (Column-aware PDF/DOCX extraction and structured section parsing.) Tj ET
+BT /F2 9 Tf 0.01 0.52 0.78 rg 1 0 0 1 42 451.70000000000044 Tm (-) Tj ET
+BT /F2 9 Tf 0.06 0.09 0.16 rg 1 0 0 1 52 451.70000000000044 Tm (Verification & Live Deployment) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 440.90000000000043 Tm (Passed GitHub Actions CI across Node 22 & 24 \(lint + TypeScript + 34/34 unit/API/security tests\),) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 430.40000000000043 Tm (passed 300-cycle GC memory stress test \(+0.51 MB retained delta: 15.18 MB -> 15.69 MB\), and deployed) Tj ET
+BT /F1 8.6 Tf 0.2 0.25 0.33 rg 1 0 0 1 52 419.90000000000043 Tm (live at https://akshaygadadharan.github.io/smart-ai-resume-analyzer/.) Tj ET
+0.82 0.86 0.90 RG 0.6 w 40 38 m 555 38 l S
+BT /F1 8 Tf 0.40 0.45 0.52 rg 1 0 0 1 40 26 Tm (Smart AI Resume Analyzer - Complete Project Explanation & Architecture) Tj ET
+BT /F1 8 Tf 0.40 0.45 0.52 rg 1 0 0 1 507 26 Tm (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000456 00000 n 
+0000009882 00000 n 
+0000010018 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+15914
+%%EOF
