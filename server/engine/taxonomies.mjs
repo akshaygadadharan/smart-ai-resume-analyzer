@@ -133,6 +133,7 @@ export const SKILL_CLUSTERS = [
   { canonical: 'C++', category: 'Languages', aliases: ['c++', 'cpp'] },
   { canonical: 'C#', category: 'Languages', aliases: ['c#', 'csharp', '.net', 'dotnet'] },
   { canonical: 'SQL', category: 'Databases', aliases: ['sql', 't-sql', 'pl/sql', 'structured query language'] },
+  { canonical: 'R', category: 'Data & AI', aliases: ['R', 'r programming', 'rstudio'] },
   { canonical: 'Bash / Shell', category: 'Languages', aliases: ['bash', 'shell scripting', 'zsh', 'powershell'] },
 
   // Frontend & UI
@@ -308,11 +309,17 @@ export function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function buildSkillMatcher(alias, flags = 'i') {
+  const escaped = escapeRegex(alias);
+  // Single-letter lowercase 'r' / uppercase 'R' must match case-sensitively to avoid prose false positives.
+  const isSingleChar = alias.length === 1;
+  const effectiveFlags = isSingleChar ? flags.replace(/i/g, '') : flags;
+  const pattern = `(?<=^|[^a-z0-9+#.-]|(?<!\\w)\\.)${escaped}(?=$|[^a-z0-9+#.-]|\\.(?!\\w))`;
+  return new RegExp(pattern, effectiveFlags);
+}
+
 export const COMPILED_SKILL_CLUSTERS = SKILL_CLUSTERS.map((cluster) => ({
   ...cluster,
-  matchers: cluster.aliases.map((alias) => {
-    const escaped = escapeRegex(alias);
-    // Allow trailing sentence punctuation (e.g. "PostgreSQL.") while avoiding mid-token splits like "node.js".
-    return new RegExp(`(?:^|[^a-z0-9+#.]|(?<!\\w)\\.)${escaped}(?:$|[^a-z0-9+#.]|\\.(?!\\w))`, 'i');
-  }),
+  matchers: cluster.aliases.map((alias) => buildSkillMatcher(alias, 'i')),
+  globalMatchers: cluster.aliases.map((alias) => buildSkillMatcher(alias, 'ig')),
 }));

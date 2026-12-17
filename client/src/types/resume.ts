@@ -162,6 +162,15 @@ export interface MatchResult {
     kind: 'technical' | 'non_technical';
     matchedAlias: string;
   }[];
+  skillHeatmap?: {
+    skill: string;
+    status: 'matched' | 'missing' | 'bonus';
+    summaryHits: number;
+    skillsHits: number;
+    experienceHits: number;
+    projectsHits: number;
+    totalHits: number;
+  }[];
   candidateRadar: Record<string, number>;
   benchmarkRadar: Record<string, number>;
   evidenceHighlights: EvidenceHighlight[];
@@ -293,6 +302,16 @@ export interface CourseRecommendation {
   url: string;
 }
 
+export interface CompensationEstimate {
+  trackLabel: string;
+  readinessTier: string;
+  minUsd: number;
+  medianUsd: number;
+  maxUsd: number;
+  upsideWithGapClosureUsd: number;
+  note: string;
+}
+
 export interface FullAnalysisReport {
   analyzedAt: string;
   aiEnhanced?: boolean;
@@ -308,6 +327,7 @@ export interface FullAnalysisReport {
   rampUpPlan: RampUpPhase[];
   recommendedRoles: RecommendedRole[];
   recommendedCourses: CourseRecommendation[];
+  compensationEstimate?: CompensationEstimate;
 }
 
 export interface RankedCandidate {

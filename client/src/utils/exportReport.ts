@@ -63,7 +63,9 @@ export function buildMarkdownReport(report: FullAnalysisReport): string {
     ...bullets.items.slice(0, 6).flatMap((b) => [
       `### ${b.entryTitle} (${b.analysis.score}/100 · ${b.analysis.tier})`,
       `- **Original**: ${b.original}`,
-      `- **Recommended Rewrite (${b.rewrites[0]?.style})**: ${b.rewrites[0]?.text}`,
+      b.rewrites[0]
+        ? `- **Recommended Rewrite (${b.rewrites[0].style})**: ${b.rewrites[0].text}`
+        : '- **Recommended Rewrite**: Strong bullet structure detected.',
     ]),
     '',
     '## Tailored Professional Summary',

@@ -84,16 +84,22 @@ function normalizeClauseAfterVerb(body) {
   return s.replace(/[.]+$/, '');
 }
 
+const PLACEHOLDER_TOKEN_RE = /\[[^\]]+\]/g;
+const METRIC_PLACEHOLDER_RE = /\[[^\]]*(?:%|x|n|\$|hrs|ms|k|m|9\d)[^\]]*\]/i;
+
 export function scoreBullet(bulletText) {
   const trimmed = String(bulletText || '').trim();
   const words = trimmed.split(/\s+/).filter(Boolean);
   const lower = trimmed.toLowerCase();
   const firstWord = lower.replace(/[^a-z-]/g, ' ').trim().split(/\s+/)[0];
 
+  // Ignore unverified bracketed metric placeholders ([X%], [N+], [99%]) during baseline scoring
+  const scrubbedForMetrics = trimmed.replace(PLACEHOLDER_TOKEN_RE, '');
+
   const hasStrongVerb = STRONG_ACTION_VERBS.has(firstWord);
   const hasWeakPhrase = WEAK_PHRASES.some((p) => lower.includes(p));
-  const hasMetric = METRIC_RE.test(trimmed);
-  const hasOutcomeClause = /\b(resulting in|reducing|increasing|improving|saving|cutting|boosting|achieving|enabling|for\s+\d|by\s+\d)\b/i.test(trimmed);
+  const hasMetric = METRIC_RE.test(scrubbedForMetrics);
+  const hasOutcomeClause = /\b(resulting in|reducing|increasing|improving|saving|cutting|boosting|achieving|enabling|slashing|lifting|uncovering|sustaining|scaling|for\s+\d|by\s+\d)\b/i.test(trimmed);
   const goodLength = words.length >= 10 && words.length <= 30;
 
   let score = 35;
@@ -252,7 +258,11 @@ export function generateBulletRewrites(bulletText, jdKeywords = [], trackId = 's
     { style: 'Ownership & Leadership', badge: 'Senior Signal', text: leadershipOwned },
     { style: 'ATS Keyword-Aligned', badge: 'Role-Fit Boost', text: atsBoosted },
   ].map((rw) => {
-    const projected = scoreBullet(rw.text);
+    // Evaluate projectedScore consistently by resolving metric placeholder tokens ([X%], [99%], [N+]) uniformly
+    const previewFilled = METRIC_PLACEHOLDER_RE.test(rw.text)
+      ? rw.text.replace(PLACEHOLDER_TOKEN_RE, '25%')
+      : rw.text;
+    const projected = scoreBullet(previewFilled);
     return {
       ...rw,
       projectedScore: projected.score,

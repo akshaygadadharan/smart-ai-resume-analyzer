@@ -37,8 +37,9 @@ const standaloneHtml = `<!doctype html>
 </html>
 `;
 
-fs.writeFileSync(path.join(distDir, 'index.html'), standaloneHtml, 'utf8');
+// Keep client/dist/index.html using external ./assets/* so Express CSP can enforce script-src 'self' without 'unsafe-inline'.
+// Write the self-contained single-file HTML solely to root index.html for zero-setup file:// opening.
 fs.writeFileSync(rootStandalone, standaloneHtml, 'utf8');
 console.log(`Built standalone index.html (${Math.round(Buffer.byteLength(standaloneHtml) / 1024)} KB) at:`);
-console.log(` - ${path.join(distDir, 'index.html')}`);
-console.log(` - ${rootStandalone}`);
+console.log(` - ${path.join(distDir, 'index.html')} (external assets for CSP)`);
+console.log(` - ${rootStandalone} (standalone single-file)`);

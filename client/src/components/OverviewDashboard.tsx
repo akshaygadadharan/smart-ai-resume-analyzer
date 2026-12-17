@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Award, Briefcase, CheckSquare, Compass, GraduationCap, Sliders, Square, TrendingUp } from 'lucide-react';
 import type { FullAnalysisReport } from '../types/resume';
+import { Neural3DCanvas } from './Neural3DCanvas';
 
 interface OverviewDashboardProps {
   report: FullAnalysisReport;
+  fxEnabled: boolean;
   onNavigateTab: (tab: string) => void;
 }
 
@@ -131,7 +133,7 @@ function BenchmarkRadarSvg({
   );
 }
 
-export function OverviewDashboard({ report, onNavigateTab }: OverviewDashboardProps) {
+export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: OverviewDashboardProps) {
   const { atsAudit, match, bullets } = report;
   const [simulatedFixIds, setSimulatedFixIds] = useState<string[]>([]);
 
@@ -163,6 +165,8 @@ export function OverviewDashboard({ report, onNavigateTab }: OverviewDashboardPr
 
   return (
     <div className="stack-md">
+      <Neural3DCanvas report={report} fxEnabled={fxEnabled} />
+
       <div className="grid-4">
         <ScoreGauge
           label="Overall Role Fit"

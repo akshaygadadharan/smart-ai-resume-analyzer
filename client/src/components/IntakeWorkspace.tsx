@@ -19,9 +19,11 @@ interface IntakeWorkspaceProps {
   sampleResumes: SampleResume[];
   sampleJds: SampleJobDescription[];
   parsedPreview: ParsedResume | null;
+  jdDirty?: boolean;
   isLoading: boolean;
   onFileUpload: (file: File) => Promise<void>;
   onAnalyze: () => Promise<void>;
+  onReanalyzeJd?: () => Promise<void>;
   onLoadSamplePair: (resumeId: string, jdId?: string) => void;
 }
 
@@ -37,13 +39,16 @@ export function IntakeWorkspace({
   sampleResumes,
   sampleJds,
   parsedPreview,
+  jdDirty = false,
   isLoading,
   onFileUpload,
   onAnalyze,
+  onReanalyzeJd,
   onLoadSamplePair,
 }: IntakeWorkspaceProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const selectedSampleJdId = sampleJds.find((j) => j.text === jdText)?.id || '';
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
@@ -65,11 +70,11 @@ export function IntakeWorkspace({
               Select your target career track to tailor evaluation weights, or load a realistic sample profile &amp; JD pair.
             </p>
           </div>
-          <div className="row-gap">
+          <div className="row-gap" style={{ width: '100%' }}>
             <select
               aria-label="Target Career Track"
               className="select"
-              style={{ width: 'auto', minWidth: 230 }}
+              style={{ flex: '1 1 220px', maxWidth: 300 }}
               value={trackId}
               onChange={(e) => setTrackId(e.target.value)}
             >
@@ -175,26 +180,38 @@ export function IntakeWorkspace({
               <Briefcase size={17} color="var(--accent)" />
               2. Target Job Description (JD)
             </h3>
-            <select
-              aria-label="Load Sample Job Description"
-              className="select"
-              style={{ width: 'auto', maxWidth: 260, padding: '6px 10px', fontSize: '0.8rem' }}
-              value=""
-              onChange={(e) => {
-                const picked = sampleJds.find((j) => j.id === e.target.value);
-                if (picked) {
-                  setJdText(picked.text);
-                  setTrackId(picked.track);
-                }
-              }}
-            >
-              <option value="">Insert Sample JD...</option>
-              {sampleJds.map((jd) => (
-                <option key={jd.id} value={jd.id}>
-                  {jd.label}
-                </option>
-              ))}
-            </select>
+            <div className="row-gap">
+              <select
+                aria-label="Load Sample Job Description"
+                className="select"
+                style={{ width: 'auto', maxWidth: 250, padding: '6px 10px', fontSize: '0.8rem' }}
+                value={selectedSampleJdId}
+                onChange={(e) => {
+                  const picked = sampleJds.find((j) => j.id === e.target.value);
+                  if (picked) {
+                    setJdText(picked.text);
+                    setTrackId(picked.track);
+                  }
+                }}
+              >
+                <option value="">Insert Sample JD...</option>
+                {sampleJds.map((jd) => (
+                  <option key={jd.id} value={jd.id}>
+                    {jd.label}
+                  </option>
+                ))}
+              </select>
+              {jdText.trim().length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => setJdText('')}
+                  title="Clear Job Description and evaluate against Career Track core benchmarks"
+                >
+                  Clear JD
+                </button>
+              )}
+            </div>
           </div>
 
           <textarea
@@ -205,8 +222,25 @@ export function IntakeWorkspace({
             onChange={(e) => setJdText(e.target.value)}
             placeholder="Paste target job description here for contextual semantic matching, skill gap priority ranking, cover letter synthesis, and tailored interview questions..."
           />
-          <div className="dim" style={{ fontSize: '0.78rem' }}>
-            Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> anywhere to run full diagnostics immediately.
+          <div className="row-between" style={{ fontSize: '0.78rem' }}>
+            <span className="dim">
+              {jdText.trim().length === 0
+                ? 'Optional: Without a JD, scoring uses Career Track core skills. Press Ctrl + Enter to run.'
+                : `JD Ready (${jdText.trim().split(/\s+/).length} words) · Press Ctrl + Enter to run diagnostics.`}
+            </span>
+            {jdDirty && onReanalyzeJd && (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={isLoading || resumeText.trim().length < 20}
+                onClick={() => {
+                  void onReanalyzeJd();
+                }}
+              >
+                <Sparkles size={13} />
+                {isLoading ? 'Updating...' : 'Apply JD & Update Scores'}
+              </button>
+            )}
           </div>
         </div>
       </div>

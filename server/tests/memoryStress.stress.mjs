@@ -5,7 +5,7 @@ import { rankMultipleResumes } from '../engine/ranker.mjs';
 import { SAMPLE_DATA } from '../parsers/sampleData.mjs';
 
 if (typeof global.gc !== 'function') {
-  console.error('Run with: node --expose-gc server/tests/memoryStress.test.mjs');
+  console.error('Run with: node --expose-gc server/tests/memoryStress.stress.mjs');
   process.exit(1);
 }
 

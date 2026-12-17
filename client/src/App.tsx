@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import {
+  Box,
   BrainCircuit,
   Briefcase,
   Compass,
@@ -43,6 +44,7 @@ import { SkillGapView } from './components/SkillGapView';
 import { BulletCoachView } from './components/BulletCoachView';
 import { CareerStudioView } from './components/CareerStudioView';
 import { CareerRecommendationsView } from './components/CareerRecommendationsView';
+import { CinematicIntro } from './components/CinematicIntro';
 import { RecruiterRankView } from './components/RecruiterRankView';
 import { VersionTrackerView } from './components/VersionTrackerView';
 import { SettingsModal } from './components/SettingsModal';
@@ -83,6 +85,7 @@ export function App() {
     const saved = safeGetStorage(THEME_KEY);
     return saved === 'light' ? 'light' : 'dark';
   });
+  const [hasEntered, setHasEntered] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('intake');
   const [tracks, setTracks] = useState<CareerTrack[]>([]);
   const [sampleResumes, setSampleResumes] = useState<SampleResume[]>([]);
@@ -94,6 +97,8 @@ export function App() {
   const [pageCount, setPageCount] = useState(1);
   const [jdText, setJdText] = useState('');
   const [trackId, setTrackId] = useState('software_dev');
+  const [lastAnalyzedJd, setLastAnalyzedJd] = useState('');
+  const [lastAnalyzedTrack, setLastAnalyzedTrack] = useState('software_dev');
 
   const [parsedPreview, setParsedPreview] = useState<ParsedResume | null>(null);
   const [report, setReport] = useState<FullAnalysisReport | null>(null);
@@ -102,6 +107,7 @@ export function App() {
 
   const [llmConfig, setLlmConfig] = useState<LlmConfig | null>(null);
   const [redactPii, setRedactPii] = useState(false);
+  const [fxEnabled, setFxEnabled] = useState<boolean>(() => safeGetStorage('smart_ai_fx_3d_v1') !== 'off');
   const [docxTemplate, setDocxTemplate] = useState<DocxTemplateId>('classic');
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -166,18 +172,22 @@ export function App() {
       setError('');
       setIsLoading(true);
       try {
+        const nextJd = overrides?.jd ?? jdText;
+        const nextTrack = overrides?.track ?? trackId;
         const res = await analyzeResume({
           resumeText: targetText,
           fileName: overrides?.name ?? fileName,
           format: overrides?.format ?? fileFormat,
           pageCount: overrides?.pages ?? pageCount,
-          jdText: overrides?.jd ?? jdText,
-          trackId: overrides?.track ?? trackId,
+          jdText: nextJd,
+          trackId: nextTrack,
           redactPii,
           llmConfig,
         });
         setReport(res);
         setParsedPreview(res.parsed);
+        setLastAnalyzedJd(nextJd);
+        setLastAnalyzedTrack(nextTrack);
         appendRevision(res, targetText, overrides?.note || `Analyzed ${overrides?.name ?? fileName}`);
         if (overrides?.switchToOverview !== false) {
           setActiveTab('overview');
@@ -228,6 +238,8 @@ export function App() {
           if (cancelled) return;
           setReport(initialReport);
           setParsedPreview(initialReport.parsed);
+          setLastAnalyzedJd(firstJd.text);
+          setLastAnalyzedTrack(firstRes.track);
         }
       } catch (err) {
         if (!cancelled) {
@@ -240,8 +252,9 @@ export function App() {
     };
   }, []);
 
-  // Keyboard shortcut: Ctrl/Cmd + Enter runs analysis
+  // Keyboard shortcut: Ctrl/Cmd + Enter runs analysis (only once inside the platform)
   useEffect(() => {
+    if (!hasEntered) return undefined;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -250,7 +263,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [runDiagnostics]);
+  }, [hasEntered, runDiagnostics]);
 
   const handleFileUpload = async (file: File) => {
     setError('');
@@ -351,8 +364,20 @@ export function App() {
     },
   ];
 
+  const handleIntroComplete = useCallback(() => {
+    setHasEntered(true);
+  }, []);
+
   return (
-    <div className="app-shell">
+    <>
+      {!hasEntered && <CinematicIntro onEnter={handleIntroComplete} />}
+
+      <div
+        className={`app-shell ${fxEnabled ? 'fx-3d' : 'fx-off'} ${
+          hasEntered ? 'app-shell-revealed' : 'app-shell-gated'
+        }`}
+        aria-hidden={!hasEntered}
+      >
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">
@@ -392,6 +417,21 @@ export function App() {
               ? `${llmConfig.provider === 'ollama' || llmConfig.provider === 'custom' ? 'Local AI' : 'Live AI'} (${llmConfig.provider})`
               : 'Offline BM25 + NLP'}
           </span>
+
+          <button
+            type="button"
+            className={`btn btn-sm ${fxEnabled ? 'btn-primary' : ''}`}
+            onClick={() => {
+              setFxEnabled((prev) => {
+                const next = !prev;
+                safeSetStorage('smart_ai_fx_3d_v1', next ? 'on' : 'off');
+                return next;
+              });
+            }}
+            title="Toggle 3D holographic animations and perspective card tilt"
+          >
+            <Box size={14} /> {fxEnabled ? '3D FX: ON' : '3D FX: OFF'}
+          </button>
 
           <button
             type="button"
@@ -447,9 +487,11 @@ export function App() {
             sampleResumes={sampleResumes}
             sampleJds={sampleJds}
             parsedPreview={parsedPreview}
+            jdDirty={Boolean(report && (jdText !== lastAnalyzedJd || trackId !== lastAnalyzedTrack))}
             isLoading={isLoading}
             onFileUpload={handleFileUpload}
             onAnalyze={() => runDiagnostics({ note: `Manual run (${fileName})`, switchToOverview: true })}
+            onReanalyzeJd={() => runDiagnostics({ note: `Updated JD/Track (${fileName})`, switchToOverview: false })}
             onLoadSamplePair={handleLoadSamplePair}
           />
         )}
@@ -457,6 +499,7 @@ export function App() {
         {activeTab === 'overview' && report && (
           <OverviewDashboard
             report={report}
+            fxEnabled={fxEnabled}
             onNavigateTab={(tab) => setActiveTab(tab as TabId)}
           />
         )}
@@ -513,6 +556,7 @@ export function App() {
             trackId={trackId}
             tracks={tracks}
             sampleResumes={sampleResumes}
+            sampleJds={sampleJds}
           />
         )}
 
@@ -544,7 +588,8 @@ export function App() {
         llmConfig={llmConfig}
         setLlmConfig={setLlmConfig}
       />
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookmarkPlus, Columns, Download, EyeOff, ShieldAlert, ShieldCheck, Trophy, Upload, Users } from 'lucide-react';
-import type { CareerTrack, RankedCandidate, SampleResume } from '../types/resume';
+import type { CareerTrack, RankedCandidate, SampleJobDescription, SampleResume } from '../types/resume';
 import { fetchWorkspaceState, persistWorkspaceShortlist, rankResumesBatch, type SavedShortlist } from '../api/client';
 import { buildRankingsCsv, downloadTextFile } from '../utils/exportReport';
 
@@ -9,6 +9,7 @@ interface RecruiterRankViewProps {
   trackId: string;
   tracks: CareerTrack[];
   sampleResumes: SampleResume[];
+  sampleJds?: SampleJobDescription[];
 }
 
 export function RecruiterRankView({
@@ -16,6 +17,7 @@ export function RecruiterRankView({
   trackId,
   tracks,
   sampleResumes,
+  sampleJds = [],
 }: RecruiterRankViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -23,12 +25,20 @@ export function RecruiterRankView({
   const [blindMode, setBlindMode] = useState(false);
   const [localJd, setLocalJd] = useState(jdText);
   const [localTrack, setLocalTrack] = useState(trackId);
+  const [jdDirty, setJdDirty] = useState(false);
   const [ranked, setRanked] = useState<RankedCandidate[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [shortlists, setShortlists] = useState<SavedShortlist[]>([]);
   const [shortlistStatus, setShortlistStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!jdDirty) {
+      setLocalJd(jdText);
+      setLocalTrack(trackId);
+    }
+  }, [jdText, trackId, jdDirty]);
 
   useEffect(() => {
     let active = true;
@@ -193,16 +203,65 @@ export function RecruiterRankView({
           </div>
 
           <div className="stack-sm">
-            <label className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-              Target Job Description for Batch Shortlisting:
-            </label>
+            <div className="row-between">
+              <label className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                Target Job Description for Batch Shortlisting:
+              </label>
+              <div className="row-gap">
+                {sampleJds.length > 0 && (
+                  <select
+                    aria-label="Load Sample JD for Ranking"
+                    className="select"
+                    style={{ width: 'auto', maxWidth: 220, padding: '4px 8px', fontSize: '0.76rem' }}
+                    value={sampleJds.find((j) => j.text === localJd)?.id || ''}
+                    onChange={(e) => {
+                      const picked = sampleJds.find((j) => j.id === e.target.value);
+                      if (picked) {
+                        setLocalJd(picked.text);
+                        setLocalTrack(picked.track);
+                        setJdDirty(true);
+                      }
+                    }}
+                  >
+                    <option value="">Sample JD...</option>
+                    {sampleJds.map((jd) => (
+                      <option key={jd.id} value={jd.id}>
+                        {jd.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {jdDirty && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setLocalJd(jdText);
+                      setLocalTrack(trackId);
+                      setJdDirty(false);
+                    }}
+                  >
+                    Sync Intake JD
+                  </button>
+                )}
+              </div>
+            </div>
             <textarea
               aria-label="Recruiter JD"
               className="textarea"
               style={{ minHeight: 110 }}
               value={localJd}
-              onChange={(e) => setLocalJd(e.target.value)}
+              onChange={(e) => {
+                setLocalJd(e.target.value);
+                setJdDirty(true);
+              }}
+              placeholder="Paste target job description here, or pick a Sample JD above..."
             />
+            {!localJd.trim() && (
+              <div className="dim" style={{ fontSize: '0.76rem' }}>
+                Note: JD is currently empty — ranking will benchmark candidates against selected Career Track core skills.
+              </div>
+            )}
           </div>
         </div>
 

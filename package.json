@@ -3,13 +3,22 @@
   "version": "1.0.0",
   "private": true,
   "description": "Smart AI Resume Analyzer — Intelligent ATS Scoring, Skill Gap Diagnostics & Career Optimization Platform",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
-    "dev:server": "node --watch server/index.mjs",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix client run build",
-    "start": "node server/index.mjs",
-    "test": "node --test server/tests/engine.test.mjs",
-    "test:memory": "node --expose-gc server/tests/memoryStress.test.mjs"
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test \"server/tests/**/*.test.mjs\"",
+    "test:memory": "node --expose-gc server/tests/memoryStress.stress.mjs",
+    "ci": "npm run lint && npm test && npm run build"
   }
 }

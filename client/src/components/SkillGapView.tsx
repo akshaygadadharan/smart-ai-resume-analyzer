@@ -141,7 +141,7 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
         </div>
       </div>
 
-      <div className="card stack-sm">
+      <div className="card card-3d stack-sm">
         <h3 className="card-title">
           <FileSearch size={17} color="var(--teal)" />
           Semantic JD Requirement Evidence Highlighter
@@ -194,6 +194,68 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
           </table>
         )}
       </div>
+
+      {match.skillHeatmap && match.skillHeatmap.length > 0 && (
+        <div className="card card-3d stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Cpu size={17} color="var(--accent)" />
+              Skill Density &amp; Section Placement Heatmap
+            </h3>
+            <span className="pill pill-muted">Verify skills appear in Experience/Projects, not just Skills</span>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Skill</th>
+                  <th>Status</th>
+                  <th>Summary</th>
+                  <th>Skills List</th>
+                  <th>Experience</th>
+                  <th>Projects</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {match.skillHeatmap.map((row) => {
+                  const heatCell = (count: number) => (
+                    <span
+                      className={`pill ${count >= 2 ? 'pill-green' : count === 1 ? 'pill-accent' : 'pill-muted'}`}
+                      style={{ minWidth: 32, justifyContent: 'center' }}
+                    >
+                      {count}
+                    </span>
+                  );
+                  return (
+                    <tr key={row.skill}>
+                      <td><strong>{row.skill}</strong></td>
+                      <td>
+                        <span
+                          className={`pill ${
+                            row.status === 'matched'
+                              ? 'pill-green'
+                              : row.status === 'missing'
+                                ? 'pill-red'
+                                : 'pill-muted'
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                      </td>
+                      <td>{heatCell(row.summaryHits)}</td>
+                      <td>{heatCell(row.skillsHits)}</td>
+                      <td>{heatCell(row.experienceHits)}</td>
+                      <td>{heatCell(row.projectsHits)}</td>
+                      <td><strong>{row.totalHits}</strong></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

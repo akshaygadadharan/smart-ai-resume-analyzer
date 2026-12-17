@@ -6,8 +6,8 @@
   "scripts": {
     "start": "node index.mjs",
     "dev": "node --watch index.mjs",
-    "test": "node --test tests/engine.test.mjs",
-    "test:memory": "node --expose-gc tests/memoryStress.test.mjs"
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:memory": "node --expose-gc tests/memoryStress.stress.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

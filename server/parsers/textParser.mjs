@@ -36,7 +36,7 @@ function detectSectionHeader(line) {
 
 function extractContact(lines, fullText) {
   const emailMatch = fullText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  const phoneMatch = fullText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/);
+  const phoneMatch = fullText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\d{5}[\s.-]?\d{5})/);
   const linkedinMatch = fullText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
   const githubMatch = fullText.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
   const portfolioMatch = fullText.match(/https?:\/\/(?!(?:www\.)?(?:linkedin|github)\.com)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s)]*)?/i);
@@ -47,16 +47,20 @@ function extractContact(lines, fullText) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     if (detectSectionHeader(trimmed)) break;
-    if (/@|http|linkedin|github|\d{3}[-.\s]\d{3}/i.test(trimmed)) continue;
+    if (/@|http|linkedin|github|\d{3}[-.\s]\d{3}|\d{5}[-.\s]\d{5}/i.test(trimmed)) continue;
     const words = trimmed.split(/\s+/);
-    if (words.length >= 2 && words.length <= 5 && trimmed.length <= 48 && !BULLET_PREFIX_RE.test(trimmed)) {
+    const isSingleWordName =
+      words.length === 1 &&
+      /^[A-Za-z][A-Za-z.'-]{1,30}$/.test(trimmed) &&
+      !/^(resume|cv|curriculum|confidential|remote)$/i.test(trimmed);
+    if ((isSingleWordName || (words.length >= 2 && words.length <= 5)) && trimmed.length <= 48 && !BULLET_PREFIX_RE.test(trimmed)) {
       name = trimmed.replace(/[|,]+$/, '').trim();
       break;
     }
   }
 
   let location = '';
-  const locRegex = /\b([A-Z][a-zA-Z.\s]{2,20},\s*(?:[A-Z]{2}|USA|UK|Canada|India|Germany|Remote))\b/;
+  const locRegex = /\b([A-Z][a-zA-Z.\s]{2,20},\s*(?:[A-Z]{2}|USA|UK|Canada|India|Germany|Remote|Kerala|Karnataka|Tamil Nadu|Telangana|Maharashtra|Andhra Pradesh))\b/;
   for (const line of topLines) {
     const m = line.match(locRegex);
     if (m) {

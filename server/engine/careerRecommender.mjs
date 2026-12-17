@@ -493,3 +493,38 @@ export function recommendCoursesForGaps(missingSkills = [], trackId = 'software_
 
   return recommendations;
 }
+
+const TRACK_SALARY_BASE = {
+  software_dev: { base: 88000, perYear: 13500, cap: 235000 },
+  cybersecurity: { base: 92000, perYear: 13000, cap: 225000 },
+  data_analytics: { base: 86000, perYear: 13000, cap: 220000 },
+  management: { base: 112000, perYear: 14500, cap: 265000 },
+  cloud_devops: { base: 96000, perYear: 14000, cap: 240000 },
+  finance_consulting: { base: 85000, perYear: 13500, cap: 230000 },
+  growth_marketing: { base: 76000, perYear: 11500, cap: 195000 },
+};
+
+export function estimateCompensationBand(parsed, matchResult) {
+  const trackId = matchResult?.track?.id || 'software_dev';
+  const cfg = TRACK_SALARY_BASE[trackId] || TRACK_SALARY_BASE.software_dev;
+  const years = Math.min(12, Math.max(0, parsed?.totalYearsExperience || 0));
+  const fitFactor = 0.88 + ((matchResult?.overallFitScore || 65) / 100) * 0.24;
+
+  const mid = Math.min(cfg.cap, Math.round((cfg.base + years * cfg.perYear) * fitFactor / 1000) * 1000);
+  const minUsd = Math.round((mid * 0.87) / 1000) * 1000;
+  const maxUsd = Math.round((mid * 1.15) / 1000) * 1000;
+  const upsideUsd = Math.min(cfg.cap, Math.round((maxUsd * 1.07) / 1000) * 1000);
+
+  const readinessTier =
+    years >= 6 ? 'Staff / Principal' : years >= 3.5 ? 'Senior' : years >= 1.5 ? 'Mid-Level' : 'Entry / Junior';
+
+  return {
+    trackLabel: matchResult?.track?.label || 'Software Development',
+    readinessTier,
+    minUsd,
+    medianUsd: mid,
+    maxUsd,
+    upsideWithGapClosureUsd: upsideUsd,
+    note: 'Estimated US / global-remote market benchmark based on career track, experience years, and role-fit readiness.',
+  };
+}

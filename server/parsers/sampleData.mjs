@@ -2,11 +2,11 @@ export const SAMPLE_DATA = {
   resumes: [
     {
       id: 'sample-swe',
-      label: 'Aarav Mehta — Full-Stack Software Engineer (Strong)',
+      label: 'Arjun — Full-Stack Software Engineer (Strong)',
       track: 'software_dev',
-      fileName: 'Aarav_Mehta_SWE.txt',
-      text: `Aarav Mehta
-San Francisco, CA | aarav.mehta@example.com | (415) 555-0192 | https://linkedin.com/in/aaravmehta | https://github.com/aaravmehta
+      fileName: 'Arjun_SWE.txt',
+      text: `Arjun
+Kochi, Kerala | arjun@example.com | +91 98470 55192 | https://linkedin.com/in/arjun | https://github.com/arjun
 
 PROFESSIONAL SUMMARY
 Full-Stack Software Engineer with 4+ years of experience architecting high-throughput web applications and distributed APIs using TypeScript, React, Node.js, and PostgreSQL. Delivered 40% latency reductions and scaled real-time workflows to 250k+ monthly active users.
@@ -34,18 +34,18 @@ PulseQueue — Distributed Job Scheduler
 - Designed a fault-tolerant Redis-backed task queue with exponential backoff and Prometheus metrics dashboard.
 
 EDUCATION
-B.S. in Computer Science | University of California, Davis | 2017 - 2021
+B.Tech in Computer Science | NIT Calicut | 2017 - 2021
 
 CERTIFICATIONS
 AWS Certified Developer - Associate`,
     },
     {
       id: 'sample-swe-junior',
-      label: 'Maya Chen — Junior Developer (Needs Bullet & ATS Polish)',
+      label: 'Ananya — Junior Developer (Needs Bullet & ATS Polish)',
       track: 'software_dev',
-      fileName: 'Maya_Chen_Junior.txt',
-      text: `Maya Chen
-maya.chen@example.com
+      fileName: 'Ananya_Junior.txt',
+      text: `Ananya
+ananya@example.com
 
 Objective
 Hardworking team player and self-starter looking for a software engineering role where I can grow my skills and contribute to your company.
@@ -65,15 +65,15 @@ Task Tracker App
 - Added user login and dark mode toggle.
 
 Education
-B.S. in Information Technology | State University | 2021 - 2025`,
+B.Tech in Information Technology | Cochin University (CUSAT) | 2021 - 2025`,
     },
     {
       id: 'sample-sec',
-      label: 'Elena Rostova — Cybersecurity & AppSec Analyst',
+      label: 'Akshay — Cybersecurity & AppSec Analyst',
       track: 'cybersecurity',
-      fileName: 'Elena_Rostova_Sec.txt',
-      text: `Elena Rostova
-Austin, TX | elena.rostova@example.com | (512) 555-0148 | https://linkedin.com/in/elenarostova
+      fileName: 'Akshay_Sec.txt',
+      text: `Akshay
+Thiruvananthapuram, Kerala | akshay@example.com | +91 94471 55148 | https://linkedin.com/in/akshay
 
 PROFESSIONAL SUMMARY
 Application Security & SOC Engineer with 3.5+ years securing cloud-native services, automating SAST/DAST gates, and leading incident triage across AWS and Kubernetes environments.
@@ -96,15 +96,15 @@ CERTIFICATIONS
 CompTIA Security+, AWS Certified Security - Specialty
 
 EDUCATION
-B.S. in Cybersecurity | Texas A&M University | 2017 - 2021`,
+B.Tech in Cybersecurity | College of Engineering Trivandrum | 2017 - 2021`,
     },
     {
       id: 'sample-data',
-      label: 'Liam Patel — Data Analyst & ML Practitioner',
+      label: 'Karthik — Data Analyst & ML Practitioner',
       track: 'data_analytics',
-      fileName: 'Liam_Patel_Data.txt',
-      text: `Liam Patel
-Chicago, IL | liam.patel@example.com | (312) 555-0183 | https://linkedin.com/in/liampatel | https://github.com/liampatel
+      fileName: 'Karthik_Data.txt',
+      text: `Karthik
+Kozhikode, Kerala | karthik@example.com | +91 98952 55183 | https://linkedin.com/in/karthik | https://github.com/karthik
 
 PROFESSIONAL SUMMARY
 Data & ML Analyst with 3+ years turning multi-million-row product telemetry into revenue-driving forecasts, A/B experiments, and executive BI dashboards.
@@ -124,15 +124,15 @@ Data Analyst | UrbanTransit Labs | Aug 2021 - Jan 2023
 - Wrote complex SQL cohort queries and automated weekly Python reporting, saving 10 hrs/week of analyst effort.
 
 EDUCATION
-M.S. in Data Analytics | Northwestern University | 2020 - 2021`,
+M.Sc. in Data Analytics | Cochin University of Science and Technology | 2020 - 2021`,
     },
     {
       id: 'sample-pm',
-      label: 'Nadia Alvarez — Engineering & Product Manager',
+      label: 'Lakshmi — Engineering & Product Manager',
       track: 'management',
-      fileName: 'Nadia_Alvarez_PM.txt',
-      text: `Nadia Alvarez
-Seattle, WA | nadia.alvarez@example.com | (206) 555-0177 | https://linkedin.com/in/nadiaalvarez
+      fileName: 'Lakshmi_PM.txt',
+      text: `Lakshmi
+Ernakulam, Kerala | lakshmi@example.com | +91 97450 55177 | https://linkedin.com/in/lakshmi
 
 PROFESSIONAL SUMMARY
 Technical Product & Engineering Manager with 6+ years leading cross-functional SaaS platform squads (14+ engineers, designers, and analysts), owning multi-quarter roadmaps, OKRs, and enterprise reliability KPIs.
@@ -155,15 +155,15 @@ CERTIFICATIONS
 Certified ScrumMaster (CSM), Pragmatic Institute PMC-III
 
 EDUCATION
-MBA & B.S. in Computer Engineering | University of Washington`,
+MBA & B.Tech in Computer Engineering | IIM Kozhikode`,
     },
     {
       id: 'sample-fin',
-      label: 'Marcus Vance — FP&A & Strategy Lead (Finance Track)',
+      label: 'Rohan — FP&A & Strategy Lead (Finance Track)',
       track: 'finance_consulting',
-      fileName: 'Marcus_Vance_Finance.txt',
-      text: `Marcus Vance
-New York, NY | marcus.vance@example.com | (212) 555-0164 | https://linkedin.com/in/marcusvance
+      fileName: 'Rohan_Finance.txt',
+      text: `Rohan
+Thrissur, Kerala | rohan@example.com | +91 99470 55164 | https://linkedin.com/in/rohan
 
 PROFESSIONAL SUMMARY
 Corporate Finance & FP&A Lead with 5+ years driving three-statement financial modeling, DCF valuations, M&A due diligence, and multi-entity NetSuite variance reporting across SaaS and industrial portfolios.
@@ -181,7 +181,7 @@ Financial Analyst | NorthStar Advisory | Jul 2020 - Feb 2023
 - Partnered with CFO stakeholders on quarterly EBITDA forecasting and NetSuite ERP reconciliation with 99.4% forecast accuracy.
 
 EDUCATION
-B.S. in Finance & Economics | NYU Stern | 2016 - 2020`,
+B.Com & MBA Finance | Rajagiri Business School, Kochi | 2016 - 2020`,
     },
   ],
   jobDescriptions: [
@@ -272,6 +272,40 @@ Required Qualifications:
 
 Preferred:
 - Experience building Tableau dashboards and CFA/FMVA progress.`,
+    },
+    {
+      id: 'jd-devops',
+      label: 'Senior Cloud SRE & DevOps Engineer',
+      track: 'cloud_devops',
+      text: `Senior Cloud SRE & DevOps Engineer
+Company: Nimbus Reliability Cloud
+
+Seeking a Cloud & DevOps Engineer with 3+ years of experience operating resilient AWS and Kubernetes production workloads.
+
+Required Qualifications:
+- Strong proficiency with AWS, Docker, Kubernetes, and Terraform / Infrastructure as Code.
+- Proven CI/CD automation (GitHub Actions), Linux administration, and Python or Bash scripting.
+- Hands-on observability experience (OpenTelemetry, Prometheus, Grafana) and SLA/SLO incident response.
+
+Preferred:
+- PostgreSQL high-availability tuning, Redis, and GCP or Azure multi-cloud exposure.`,
+    },
+    {
+      id: 'jd-mkt',
+      label: 'Growth Marketing & Revenue Analytics Lead',
+      track: 'growth_marketing',
+      text: `Growth Marketing & Revenue Analytics Lead
+Company: Velocity Commerce
+
+Looking for a Growth & Revenue Lead with 3+ years of experience driving B2B/B2C acquisition, lifecycle retention, and funnel analytics.
+
+Required Qualifications:
+- Proven ownership of SEO/SEM, paid acquisition ROAS, CAC/LTV modeling, and conversion rate optimization.
+- Hands-on fluency with Google Analytics, A/B testing, SQL, and CRM lifecycle campaigns (HubSpot or Salesforce).
+- Executive KPI reporting in Tableau or Power BI and cross-functional stakeholder leadership.
+
+Preferred:
+- Python data analysis, product strategy, and multi-touch attribution modeling.`,
     },
   ],
 };

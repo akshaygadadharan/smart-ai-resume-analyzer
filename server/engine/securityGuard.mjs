@@ -72,22 +72,15 @@ export function redactResumePii(rawText = '', contact = null) {
   let text = String(rawText || '');
   const redactedFields = [];
 
-  if (contact?.name && contact.name !== 'Candidate' && contact.name.length >= 3) {
-    const escapedName = contact.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const nameRe = new RegExp(escapedName, 'gi');
-    if (nameRe.test(text)) {
-      text = text.replace(nameRe, '[REDACTED_NAME]');
-      redactedFields.push('Name');
-    }
-  }
-
+  // Redact structured identifiers (emails, phones, profile URLs) BEFORE name
+  // so single-word names present inside local-parts/handles never corrupt email/URL matching.
   const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
   if (emailRe.test(text)) {
     text = text.replace(emailRe, '[REDACTED_EMAIL]');
     redactedFields.push('Email');
   }
 
-  const phoneRe = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/g;
+  const phoneRe = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\d{5}[\s.-]?\d{5})/g;
   if (phoneRe.test(text)) {
     text = text.replace(phoneRe, '[REDACTED_PHONE]');
     redactedFields.push('Phone');
@@ -105,6 +98,15 @@ export function redactResumePii(rawText = '', contact = null) {
     if (!redactedFields.includes('Profile URLs')) redactedFields.push('URLs');
   }
 
+  if (contact?.name && contact.name !== 'Candidate' && contact.name.length >= 3) {
+    const escapedName = contact.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nameRe = new RegExp(`\\b${escapedName}\\b`, 'gi');
+    if (nameRe.test(text)) {
+      text = text.replace(nameRe, '[REDACTED_NAME]');
+      redactedFields.push('Name');
+    }
+  }
+
   if (contact?.location) {
     const escapedLoc = contact.location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const locRe = new RegExp(escapedLoc, 'gi');
@@ -119,4 +121,25 @@ export function redactResumePii(rawText = '', contact = null) {
     redactedCount: redactedFields.length,
     redactedFields,
   };
+}
+
+const DELIMITER_BREAKOUT_RE = /<\/?(?:untrusted_candidate_data|untrusted_jd_data|system|assistant|developer|instruction)\b[^>]*>|<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>/gi;
+
+export function sanitizeTextForLlm(rawText = '') {
+  let clean = String(rawText || '')
+    .replace(INVISIBLE_CHAR_RE, '')
+    .replace(/\u0000/g, '');
+
+  for (const rule of INJECTION_PATTERNS) {
+    const globalRe = new RegExp(rule.regex.source, rule.regex.flags.includes('g') ? rule.regex.flags : `${rule.regex.flags}g`);
+    clean = clean.replace(globalRe, '[INJECTION_PAYLOAD_REMOVED]');
+  }
+
+  return clean.replace(DELIMITER_BREAKOUT_RE, '[TAG_REMOVED]').trim();
+}
+
+export function wrapUntrustedForLlm(tagName = 'untrusted_candidate_data', rawText = '') {
+  const safeTag = String(tagName).replace(/[^\w-]/g, '') || 'untrusted_candidate_data';
+  const body = sanitizeTextForLlm(rawText);
+  return `<${safeTag}>\n${body}\n</${safeTag}>`;
 }

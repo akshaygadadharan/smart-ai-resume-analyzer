@@ -33,14 +33,9 @@ function termFrequencies(tokens) {
   return map;
 }
 
-// Compute BM25-saturated TF cosine similarity across stemmed unigrams + phrase bigrams.
-function computeCosineSimilarity(textA, textB) {
-  const tokensA = tokenize(textA);
-  const tokensB = tokenize(textB);
-  if (tokensA.length === 0 || tokensB.length === 0) return 0;
-
-  const freqA = termFrequencies(tokensA);
-  const freqB = termFrequencies(tokensB);
+// Compute BM25-saturated TF cosine similarity across precomputed token frequency maps.
+function computeCosineFromFreq(freqA, freqB) {
+  if (!freqA || !freqB || freqA.size === 0 || freqB.size === 0) return 0;
   const vocab = new Set([...freqA.keys(), ...freqB.keys()]);
 
   const k1 = 1.4;
@@ -66,13 +61,20 @@ function computeCosineSimilarity(textA, textB) {
   return dot / (Math.sqrt(magA) * Math.sqrt(magB));
 }
 
-function extractSkillMentions(text) {
+function computeCosineSimilarity(textA, textB) {
+  const tokensA = tokenize(textA);
+  const tokensB = tokenize(textB);
+  if (tokensA.length === 0 || tokensB.length === 0) return 0;
+  return computeCosineFromFreq(termFrequencies(tokensA), termFrequencies(tokensB));
+}
+
+export function extractSkillMentions(text) {
   const found = [];
-  const lower = String(text || '').toLowerCase();
+  const rawText = String(text || '');
   for (const cluster of COMPILED_SKILL_CLUSTERS) {
     let matchedAlias = null;
     for (let i = 0; i < cluster.matchers.length; i += 1) {
-      if (cluster.matchers[i].test(lower)) {
+      if (cluster.matchers[i].test(rawText)) {
         matchedAlias = cluster.aliases[i];
         break;
       }
@@ -90,7 +92,8 @@ function extractSkillMentions(text) {
 }
 
 function inferJdSkillPriority(jdText, cluster) {
-  const lines = jdText.split(/\n+/);
+  const safeJd = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  const lines = safeJd.split(/\n+/);
   let score = 1;
   let explicitRequired = false;
   let explicitPreferred = false;
@@ -115,34 +118,64 @@ function inferJdSkillPriority(jdText, cluster) {
   return { priority: 'Medium', weight: 2, label: 'Core' };
 }
 
-function parseRequiredYearsFromJd(jdText) {
-  const matches = [...jdText.matchAll(/(\d{1,2})\+?\s*(?:-\s*\d{1,2}\s*)?years?\s+(?:of\s+)?(?:relevant\s+|industry\s+|professional\s+)?experience/gi)];
-  if (matches.length === 0) return null;
-  const nums = matches.map((m) => Number.parseInt(m[1], 10)).filter((n) => n >= 0 && n <= 25);
+export function parseRequiredYearsFromJd(jdText) {
+  const safeJd = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  const patterns = [
+    /(\d{1,2})\+?\s*(?:(?:-|–|—|to)\s*\d{1,2}\+?\s*)?(?:years?|yrs?)\s+(?:of\s+)?(?:[a-z-]+\s+){0,2}?experience\b/gi,
+    /\b(?:minimum|at\s+least)\s+(?:of\s+)?(\d{1,2})\+?\s*(?:years?|yrs?)\b/gi,
+    /(\d{1,2})\+\s*(?:years?|yrs?)\s+(?:in|with|building|leading|developing|working)\b/gi,
+  ];
+  const nums = [];
+  for (const re of patterns) {
+    for (const m of safeJd.matchAll(re)) {
+      const n = Number.parseInt(m[1], 10);
+      if (n >= 0 && n <= 25) nums.push(n);
+    }
+  }
   return nums.length ? Math.min(...nums) : null;
 }
 
 function buildEvidenceHighlights(parsed, jdText) {
-  const jdLines = jdText
+  const safeJd = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  let jdLines = safeJd
     .split(/\n+/)
     .map((l) => l.replace(/^[•\-*\d.)\s]+/, '').trim())
-    .filter((l) => l.length >= 22);
+    .filter(Boolean);
 
-  const resumeUnits = [
+  // If JD is a single paragraph (or dense semicolon block), split into clauses/sentences
+  if (jdLines.length <= 2 && jdLines.some((l) => l.length > 110)) {
+    jdLines = jdLines.flatMap((l) =>
+      l.length > 110 ? l.split(/(?<=[.;])\s+/).map((s) => s.trim()) : [l],
+    );
+  }
+
+  jdLines = jdLines.filter((l) => l.length >= 8 || extractSkillMentions(l).length > 0);
+
+  // Precompute bullet/summary token frequencies and skills once before iterating JD clauses
+  const rawUnits = [
     ...(parsed.summary ? [{ section: 'Summary', text: parsed.summary }] : []),
     ...parsed.allBullets.map((b) => ({ section: `${b.section} (${b.entryTitle})`, text: b.text })),
   ];
+  const precomputedUnits = rawUnits.map((unit) => ({
+    section: unit.section,
+    text: unit.text,
+    freq: termFrequencies(tokenize(unit.text)),
+    skills: new Set(extractSkillMentions(unit.text).map((s) => s.canonical)),
+  }));
 
   const evidence = [];
   for (const jdLine of jdLines.slice(0, 12)) {
     let bestMatch = null;
     let bestScore = 0;
+    const jdFreq = termFrequencies(tokenize(jdLine));
     const jdSkills = extractSkillMentions(jdLine).map((s) => s.canonical);
 
-    for (const unit of resumeUnits) {
-      const cos = computeCosineSimilarity(jdLine, unit.text);
-      const unitSkills = extractSkillMentions(unit.text).map((s) => s.canonical);
-      const skillOverlap = jdSkills.filter((s) => unitSkills.includes(s)).length;
+    for (const unit of precomputedUnits) {
+      const cos = computeCosineFromFreq(jdFreq, unit.freq);
+      let skillOverlap = 0;
+      for (const s of jdSkills) {
+        if (unit.skills.has(s)) skillOverlap += 1;
+      }
       const combined = cos + skillOverlap * 0.16;
       if (combined > bestScore) {
         bestScore = combined;
@@ -162,14 +195,17 @@ function buildEvidenceHighlights(parsed, jdText) {
 }
 
 export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', atsAudit) {
+  const safeJdText = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  const trimmedJd = safeJdText.trim();
   const track = CAREER_TRACKS[trackId] || CAREER_TRACKS.software_dev;
-  const hasJd = jdText.trim().length >= 30;
+  const jdExtractedMentions = trimmedJd ? extractSkillMentions(trimmedJd) : [];
+  const hasJd = trimmedJd.length >= 12 || jdExtractedMentions.length > 0;
 
   const resumeSkills = extractSkillMentions(parsed.rawText);
   const resumeSkillSet = new Set(resumeSkills.map((s) => s.canonical));
 
   const jdSkills = hasJd
-    ? extractSkillMentions(jdText)
+    ? jdExtractedMentions
     : track.priorityCategories
         .flatMap((cat) => COMPILED_SKILL_CLUSTERS.filter((c) => c.category === cat).slice(0, 3))
         .map((c) => ({ canonical: c.canonical, category: c.category, matchedAlias: c.aliases[0] }));
@@ -180,7 +216,7 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
     if (jdSkillMap.has(s.canonical)) continue;
     const cluster = COMPILED_SKILL_CLUSTERS.find((c) => c.canonical === s.canonical);
     const priorityInfo = hasJd && cluster
-      ? inferJdSkillPriority(jdText, cluster)
+      ? inferJdSkillPriority(safeJdText, cluster)
       : { priority: 'Medium', weight: 2, label: 'Track Core' };
 
     const inExperience = parsed.allBullets.some((b) =>
@@ -218,15 +254,17 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
   const matchedWeight = matchedSkills.reduce((sum, s) => sum + s.weight, 0);
   const skillCoverageScore = totalWeight > 0
     ? Math.round((matchedWeight / totalWeight) * 100)
-    : Math.min(90, resumeSkills.length * 9);
+    : hasJd
+      ? Math.min(82, Math.max(15, Math.round(computeCosineSimilarity(parsed.rawText, trimmedJd) * 165)))
+      : Math.min(90, resumeSkills.length * 9);
 
   // Contextual semantic similarity (weighted sections)
   let semanticScore = 72;
   if (hasJd) {
     const expText = parsed.allBullets.map((b) => b.text).join(' ');
-    const expSim = computeCosineSimilarity(expText || parsed.rawText, jdText);
-    const fullSim = computeCosineSimilarity(parsed.rawText, jdText);
-    const summarySim = computeCosineSimilarity(parsed.summary, jdText);
+    const expSim = computeCosineSimilarity(expText || parsed.rawText, safeJdText);
+    const fullSim = computeCosineSimilarity(parsed.rawText, safeJdText);
+    const summarySim = computeCosineSimilarity(parsed.summary, safeJdText);
     const trackSignalHits = track.trackSignals.filter((sig) =>
       parsed.rawText.toLowerCase().includes(sig),
     ).length;
@@ -241,7 +279,7 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
   }
 
   // Experience years alignment
-  const requiredYears = hasJd ? parseRequiredYearsFromJd(jdText) : null;
+  const requiredYears = hasJd ? parseRequiredYearsFromJd(safeJdText) : null;
   let experienceScore = 82;
   let experienceAlignmentNote = `${parsed.totalYearsExperience || 0} yrs detected`;
   if (requiredYears !== null) {
@@ -282,7 +320,7 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
     'Clarity & Conciseness': atsAudit?.checks.find((c) => c.id === 'readability')?.score ?? 75,
   };
 
-  const evidenceHighlights = hasJd ? buildEvidenceHighlights(parsed, jdText) : [];
+  const evidenceHighlights = hasJd ? buildEvidenceHighlights(parsed, safeJdText) : [];
 
   // Extra resume skills not explicitly in JD (value-add differentiators)
   const bonusSkills = resumeSkills
@@ -291,6 +329,50 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
 
   const technicalSkills = resumeSkills.filter((s) => s.kind === 'technical');
   const nonTechnicalSkills = resumeSkills.filter((s) => s.kind === 'non_technical');
+
+  // Section-by-section skill density heatmap (Summary, Skills, Experience, Projects)
+  const expTextAll = parsed.experience.map((e) => `${e.title} ${e.bullets.join(' ')}`).join(' ');
+  const projTextAll = parsed.projects.map((p) => `${p.title} ${p.bullets.join(' ')}`).join(' ');
+  const summaryText = parsed.summary || '';
+  const skillsText = parsed.skills.join(', ');
+
+  const countClusterHits = (text, cluster) => {
+    if (!text || !cluster) return 0;
+    const matchers = cluster.globalMatchers || cluster.matchers;
+    const seenOffsets = new Set();
+    for (const rawRe of matchers) {
+      const re = rawRe.global
+        ? new RegExp(rawRe.source, rawRe.flags)
+        : new RegExp(rawRe.source, `${rawRe.flags}g`);
+      for (const m of text.matchAll(re)) {
+        if (typeof m.index === 'number') seenOffsets.add(m.index);
+      }
+    }
+    return seenOffsets.size;
+  };
+
+  const heatmapCandidates = [
+    ...matchedSkills.slice(0, 8).map((s) => ({ skill: s.skill, status: 'matched' })),
+    ...missingSkills.slice(0, 4).map((s) => ({ skill: s.skill, status: 'missing' })),
+    ...bonusSkills.slice(0, 3).map((s) => ({ skill: s.skill, status: 'bonus' })),
+  ];
+
+  const skillHeatmap = heatmapCandidates.map((item) => {
+    const cluster = COMPILED_SKILL_CLUSTERS.find((c) => c.canonical === item.skill);
+    const summaryHits = countClusterHits(summaryText, cluster);
+    const skillsHits = countClusterHits(skillsText, cluster);
+    const experienceHits = countClusterHits(expTextAll, cluster);
+    const projectsHits = countClusterHits(projTextAll, cluster);
+    return {
+      skill: item.skill,
+      status: item.status,
+      summaryHits,
+      skillsHits,
+      experienceHits,
+      projectsHits,
+      totalHits: summaryHits + skillsHits + experienceHits + projectsHits,
+    };
+  });
 
   return {
     track,
@@ -307,6 +389,7 @@ export function matchResumeToJd(parsed, jdText = '', trackId = 'software_dev', a
     allResumeSkills: resumeSkills,
     technicalSkills,
     nonTechnicalSkills,
+    skillHeatmap,
     candidateRadar,
     benchmarkRadar: track.benchmarkRadar,
     evidenceHighlights,

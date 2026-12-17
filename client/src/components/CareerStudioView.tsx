@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Calendar, Check, Copy, Download, FileText, MessageSquare, RefreshCw, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Calendar, Check, Copy, Download, FileText, MessageSquare, Mic, MicOff, RefreshCw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import type { AnswerEvaluation, FullAnalysisReport, LlmConfig } from '../types/resume';
 import { evaluatePracticeAnswer, regenerateStudio } from '../api/client';
 import { downloadTextFile } from '../utils/exportReport';
@@ -26,20 +26,116 @@ export function CareerStudioView({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [evaluations, setEvaluations] = useState<Record<string, AnswerEvaluation>>({});
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
+  const [activeTimerId, setActiveTimerId] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(90);
+  const [listeningId, setListeningId] = useState<string | null>(null);
+  const [studioError, setStudioError] = useState('');
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!activeTimerId) return undefined;
+    const interval = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          setActiveTimerId(null);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [activeTimerId]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop?.();
+        window.speechSynthesis?.cancel?.();
+      } catch {
+        // Ignore cleanup issues on unsupported browsers
+      }
+    };
+  }, []);
+
+  const toggleMockTimer = (qId: string) => {
+    if (activeTimerId === qId) {
+      setActiveTimerId(null);
+    } else {
+      setSecondsLeft(90);
+      setActiveTimerId(qId);
+    }
+  };
+
+  const speakQuestion = (text: string) => {
+    try {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore if speech synthesis is unavailable
+    }
+  };
+
+  const toggleDictation = (qId: string) => {
+    const win = window as any;
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    if (listeningId === qId) {
+      recognitionRef.current?.stop?.();
+      setListeningId(null);
+      return;
+    }
+
+    try {
+      recognitionRef.current?.stop?.();
+      const rec = new SpeechRec();
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.lang = 'en-US';
+      rec.onresult = (event: any) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          if (event.results[i].isFinal) {
+            transcript += ` ${event.results[i][0].transcript}`;
+          }
+        }
+        if (transcript.trim()) {
+          setAnswers((prev) => ({
+            ...prev,
+            [qId]: `${prev[qId] ? `${prev[qId].trim()} ` : ''}${transcript.trim()}`,
+          }));
+        }
+      };
+      rec.onerror = () => setListeningId(null);
+      rec.onend = () => setListeningId(null);
+      recognitionRef.current = rec;
+      rec.start();
+      setListeningId(qId);
+    } catch {
+      setListeningId(null);
+    }
+  };
 
   const handleToneRegenerate = async (nextTone: string) => {
     setTone(nextTone);
+    setStudioError('');
     setIsRegenerating(true);
     try {
       const res = await regenerateStudio({
         resumeText,
-        jdText,
+        jdText: typeof jdText === 'string' ? jdText : '',
         trackId: report.match.track.id,
         tone: nextTone,
         llmConfig,
       });
       setStudio(res.studio);
       setCoverLetterDraft(res.studio.coverLetter);
+    } catch (err) {
+      setStudioError(err instanceof Error ? err.message : 'Failed to regenerate cover letter for this JD.');
     } finally {
       setIsRegenerating(false);
     }
@@ -58,10 +154,13 @@ export function CareerStudioView({
   const handleEvaluateAnswer = async (questionId: string) => {
     const q = report.interviewQuestions.find((item) => item.id === questionId);
     if (!q) return;
+    setStudioError('');
     setEvaluatingId(questionId);
     try {
       const res = await evaluatePracticeAnswer(q, answers[questionId] || '');
       setEvaluations((prev) => ({ ...prev, [questionId]: res.evaluation }));
+    } catch (err) {
+      setStudioError(err instanceof Error ? err.message : 'Failed to evaluate practice answer.');
     } finally {
       setEvaluatingId(null);
     }
@@ -69,6 +168,7 @@ export function CareerStudioView({
 
   return (
     <div className="stack-md">
+      {studioError && <div className="banner-error">{studioError}</div>}
       <div className="grid-2">
         <div className="card stack-sm">
           <div className="row-between">
@@ -245,6 +345,36 @@ export function CareerStudioView({
                     <span className="pill pill-accent">{q.category}</span>
                     <span className="pill pill-muted">{q.difficulty}</span>
                     <span className="dim" style={{ fontSize: '0.78rem' }}>{q.sourceAnchor}</span>
+                  </div>
+                  <div className="row-gap">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${activeTimerId === q.id ? 'btn-primary' : ''}`}
+                      onClick={() => toggleMockTimer(q.id)}
+                      title="Start 90-second timed mock interview countdown"
+                    >
+                      <Timer size={13} />
+                      {activeTimerId === q.id ? `${secondsLeft}s` : '90s Timer'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => speakQuestion(q.question)}
+                      title="Read question aloud"
+                    >
+                      <Volume2 size={13} /> Speak
+                    </button>
+                    {typeof window !== 'undefined' &&
+                      Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) && (
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${listeningId === q.id ? 'btn-teal' : ''}`}
+                          onClick={() => toggleDictation(q.id)}
+                        >
+                          {listeningId === q.id ? <MicOff size={13} /> : <Mic size={13} />}
+                          {listeningId === q.id ? 'Stop Mic' : 'Voice Answer'}
+                        </button>
+                      )}
                   </div>
                 </div>
 

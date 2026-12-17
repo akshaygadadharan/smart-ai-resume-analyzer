@@ -1,5 +1,6 @@
 function extractTargetRoleFromJd(jdText = '', trackLabel = 'Target Role') {
-  const firstLines = jdText
+  const safeJd = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  const firstLines = safeJd
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
@@ -15,7 +16,8 @@ function extractTargetRoleFromJd(jdText = '', trackLabel = 'Target Role') {
 }
 
 function extractCompanyFromJd(jdText = '') {
-  const m = jdText.match(/(?:at|join|company\s*:)\s+([A-Z][A-Za-z0-9&.\s]{1,28})(?=\s+(?:is|we|to|as)|[.,\n])/);
+  const safeJd = typeof jdText === 'string' ? jdText : String(jdText ?? '');
+  const m = safeJd.match(/(?:at|join|company\s*:)\s+([A-Z][A-Za-z0-9&.\s]{1,28})(?=\s+(?:is|we|to|as)|[.,\n]|$)/);
   return m ? m[1].trim() : 'your engineering team';
 }
 

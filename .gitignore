@@ -5,15 +5,21 @@ client/node_modules/
 
 # Build artifacts (root standalone index.html is kept for zero-setup usage)
 client/dist/
+dist/
 
-# Local runtime state & logs
+# Local runtime state, SQLite & logs
 server/data/
+server/storage/workspace.json
+*.sqlite
+*.sqlite3
+*.db
 *.log
 npm-debug.log*
 
 # Environment & secrets
 .env
 .env.*
+!.env.example
 
 # OS / Editor
 .DS_Store

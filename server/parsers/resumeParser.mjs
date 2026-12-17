@@ -119,28 +119,67 @@ export async function columnAwarePageRender(pageData) {
   return itemsToLines(items).join('\n');
 }
 
+function createCodedError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+export const ALLOWED_UPLOAD_EXTENSIONS = new Set(['.pdf', '.docx', '.txt', '.md']);
+export const ALLOWED_UPLOAD_MIMES = new Set([
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+  'text/markdown',
+  'text/x-markdown',
+  'application/octet-stream',
+  '',
+]);
+
 export function validateUploadMagicBytes(buffer, originalName = '', mimeType = '') {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-    throw new Error('Uploaded file is empty.');
+    throw createCodedError('UPLOAD_EMPTY', 'Uploaded file is empty.');
   }
   const safeName = path.basename(String(originalName || 'resume')).replace(/[^\w.\-\s()]/g, '_');
   const lowerName = safeName.toLowerCase();
-  const isPdf = lowerName.endsWith('.pdf') || mimeType === 'application/pdf';
+  const ext = path.extname(lowerName);
+  const normalizedMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
+
+  if (ext && !ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
+    throw createCodedError(
+      'UPLOAD_INVALID_EXTENSION',
+      `Unsupported file extension "${ext}". Allowed: PDF, DOCX, TXT, or MD.`,
+    );
+  }
+  if (!ALLOWED_UPLOAD_MIMES.has(normalizedMime)) {
+    throw createCodedError(
+      'UPLOAD_INVALID_MIME',
+      `Unsupported MIME type "${normalizedMime}". Allowed: PDF, DOCX, TXT, or MD.`,
+    );
+  }
+
+  const isPdf = lowerName.endsWith('.pdf') || normalizedMime === 'application/pdf';
   const isDocx =
     lowerName.endsWith('.docx') ||
-    mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    normalizedMime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
   if (isPdf) {
     const sig = buffer.subarray(0, 5).toString('ascii');
     if (sig !== '%PDF-') {
-      throw new Error('Invalid PDF signature: file header does not match %PDF-.');
+      throw createCodedError(
+        'UPLOAD_INVALID_SIGNATURE',
+        'Invalid PDF signature: file header does not match %PDF-.',
+      );
     }
     return { kind: 'pdf', safeName };
   }
 
   if (isDocx) {
     if (buffer.length < 4 || buffer[0] !== 0x50 || buffer[1] !== 0x4b || buffer[2] !== 0x03 || buffer[3] !== 0x04) {
-      throw new Error('Invalid DOCX signature: file is not a valid OOXML ZIP archive.');
+      throw createCodedError(
+        'UPLOAD_INVALID_SIGNATURE',
+        'Invalid DOCX signature: file is not a valid OOXML ZIP archive.',
+      );
     }
     return { kind: 'docx', safeName };
   }
@@ -148,7 +187,10 @@ export function validateUploadMagicBytes(buffer, originalName = '', mimeType = '
   // Plain text / markdown must not contain binary NUL bytes
   const sample = buffer.subarray(0, Math.min(buffer.length, 4096));
   if (sample.includes(0x00)) {
-    throw new Error('Unsupported binary file: please upload a valid PDF, DOCX, TXT, or MD resume.');
+    throw createCodedError(
+      'UPLOAD_UNSUPPORTED_BINARY',
+      'Unsupported binary file: please upload a valid PDF, DOCX, TXT, or MD resume.',
+    );
   }
   return { kind: lowerName.endsWith('.md') ? 'md' : 'txt', safeName };
 }

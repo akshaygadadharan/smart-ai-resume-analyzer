@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Briefcase, CheckCircle2, Compass, GraduationCap } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Briefcase, CheckCircle2, Compass, DollarSign, GraduationCap } from 'lucide-react';
 import type { FullAnalysisReport } from '../types/resume';
 
 interface CareerRecommendationsViewProps {
@@ -10,11 +10,45 @@ export function CareerRecommendationsView({
   report,
   onSelectTrack,
 }: CareerRecommendationsViewProps) {
-  const { recommendedRoles = [], recommendedCourses = [], match } = report;
+  const { recommendedRoles = [], recommendedCourses = [], compensationEstimate, match } = report;
+
+  const fmtUsd = (n: number) => `$${Math.round(n / 1000)}k`;
 
   return (
     <div className="stack-md">
-      <div className="card stack-sm">
+      {compensationEstimate && (
+        <div className="holo-banner holo-scan">
+          <div className="row-between">
+            <div>
+              <span className="pill pill-accent" style={{ marginBottom: 6 }}>
+                <DollarSign size={12} /> Market Compensation &amp; Readiness Benchmark
+              </span>
+              <h3 style={{ margin: '4px 0', fontSize: '1.15rem' }}>
+                {compensationEstimate.readinessTier} · {fmtUsd(compensationEstimate.minUsd)} – {fmtUsd(compensationEstimate.maxUsd)} USD
+              </h3>
+              <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+                {compensationEstimate.note}
+              </p>
+            </div>
+            <div className="row-gap">
+              <div className="kpi-card">
+                <div className="kpi-label">Current Median</div>
+                <div className="kpi-value" style={{ fontSize: '1.35rem', color: 'var(--teal)' }}>
+                  {fmtUsd(compensationEstimate.medianUsd)}
+                </div>
+              </div>
+              <div className="kpi-card">
+                <div className="kpi-label">With Gap Closure</div>
+                <div className="kpi-value" style={{ fontSize: '1.35rem', color: 'var(--green)' }}>
+                  {fmtUsd(compensationEstimate.upsideWithGapClosureUsd)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="card card-3d stack-sm">
         <div className="row-between">
           <div>
             <h3 className="card-title" style={{ margin: 0 }}>

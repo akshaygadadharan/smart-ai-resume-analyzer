@@ -33,6 +33,7 @@ export function BulletCoachView({
   const [loadingBulletId, setLoadingBulletId] = useState<string | null>(null);
   const [appliedIds, setAppliedIds] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [bulletError, setBulletError] = useState('');
 
   const items = report.bullets.items.filter((item) =>
     filterTier === 'ALL' ? true : item.analysis.tier === filterTier,
@@ -49,6 +50,7 @@ export function BulletCoachView({
   };
 
   const handleRegenerate = async (bulletId: string, bulletText: string) => {
+    setBulletError('');
     setLoadingBulletId(bulletId);
     try {
       const jdKeywords = [
@@ -62,6 +64,8 @@ export function BulletCoachView({
         llmConfig,
       });
       setCustomRewrites((prev) => ({ ...prev, [bulletId]: res.rewrites }));
+    } catch (err) {
+      setBulletError(err instanceof Error ? err.message : 'Failed to refresh bullet rewrite.');
     } finally {
       setLoadingBulletId(null);
     }
@@ -79,6 +83,7 @@ export function BulletCoachView({
 
   return (
     <div className="stack-md">
+      {bulletError && <div className="banner-error">{bulletError}</div>}
       <div className="card row-between">
         <div>
           <h3 className="card-title" style={{ margin: 0 }}>
