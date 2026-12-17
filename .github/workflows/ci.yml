@@ -18,4 +18,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
+      - name: Install Linux native rollup/esbuild bindings (workaround for npm/cli#4828)
+        run: node -e "const r=require('./client/node_modules/rollup/package.json').version, e=require('./client/node_modules/esbuild/package.json').version; require('node:child_process').execFileSync('npm', ['install', '--no-save', '--no-package-lock', '-w', 'client', '@rollup/rollup-linux-x64-gnu@'+r, '@esbuild/linux-x64@'+e], {stdio:'inherit'})"
       - run: npm run ci
