@@ -134,57 +134,41 @@ export function IntakeWorkspace({
         </div>
       </section>
 
-      {/* 1. Resume Upload First */}
-      <section className="card intake-step-card stack-sm" aria-label="Resume Upload">
+      {/* 1. Resume First (compact header + drag-enabled editor; hero handles Upload CTA) */}
+      <section
+        className={`card intake-step-card stack-sm ${dragging ? 'dropzone dragging' : ''}`}
+        aria-label="Resume Input"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.docx,.txt,.md"
+          className="visually-hidden-input"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (f) await onFileUpload(f);
+            e.target.value = '';
+          }}
+        />
         <div className="row-between">
           <div>
             <h3 className="intake-section-heading">
               <FileText size={19} color="var(--teal)" />
-              1. Resume Upload
+              1. Resume
             </h3>
             <p className="muted intake-section-hint">Active file: {fileName}</p>
           </div>
           <span className="pill pill-muted">{wordCount > 0 ? `${wordCount} words` : 'Empty'}</span>
         </div>
 
-        <div
-          className={`dropzone intake-dropzone ${dragging ? 'dragging' : ''}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.docx,.txt,.md"
-            className="visually-hidden-input"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) await onFileUpload(f);
-              e.target.value = '';
-            }}
-          />
-          <div className="dropzone-icon-ring">
-            <Upload size={22} color="var(--accent)" />
-          </div>
-          <div className="dropzone-title">Drop PDF, DOCX, TXT, or MD resume here</div>
-          <div className="dim dropzone-sub">
-            Extracts contact details, education, skills, projects &amp; certifications cleanly
-          </div>
-          <button
-            type="button"
-            className="btn btn-sm btn-hero-glass"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Browse Resume File
-          </button>
-        </div>
-
         <label htmlFor="resume-text-area" className="muted modal-label">
-          Or paste / edit resume text directly:
+          Paste or edit resume text directly (or drop PDF / DOCX / TXT / MD here):
         </label>
         <textarea
           id="resume-text-area"
