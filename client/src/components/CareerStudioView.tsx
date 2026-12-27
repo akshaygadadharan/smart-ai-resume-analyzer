@@ -182,12 +182,7 @@ export function CareerStudioView({
           {studio.summaries.map((s) => (
             <div
               key={s.id}
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: '11px 13px',
-                background: 'var(--bg-elevated)',
-              }}
+              className="glass-item-block"
             >
               <div className="row-between" style={{ marginBottom: 6 }}>
                 <strong style={{ fontSize: '0.86rem' }}>{s.title}</strong>
@@ -294,12 +289,7 @@ export function CareerStudioView({
           {report.rampUpPlan.map((phase) => (
             <div
               key={phase.phase}
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: '12px 14px',
-                background: 'var(--bg-elevated)',
-              }}
+              className="glass-item-block"
             >
               <span className="pill pill-accent" style={{ marginBottom: 6 }}>{phase.phase}</span>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: 6 }}>{phase.focus}</div>
@@ -333,12 +323,7 @@ export function CareerStudioView({
             return (
               <div
                 key={q.id}
-                style={{
-                  border: '1px solid var(--border)',
-                  borderRadius: 12,
-                  padding: '14px 16px',
-                  background: 'var(--bg-elevated)',
-                }}
+                className="glass-item-block"
               >
                 <div className="row-between" style={{ marginBottom: 6 }}>
                   <div className="row-gap">

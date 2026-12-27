@@ -397,10 +397,11 @@ export function CinematicIntro({
       aria-live="polite"
       aria-label="Smart AI Resume Analyzer Cinematic Sequence"
     >
-      {/* Film Atmosphere: Deep Backdrop, Camera Push Layer, Scanlines, Vignette & Letterbox */}
+      {/* Film Atmosphere: Deep Backdrop, Camera Push Layer, Scanlines, Grain, Vignette & Letterbox */}
       <div className="cinema-backdrop" aria-hidden="true" />
       <canvas ref={canvasRef} className="intro-canvas" aria-hidden="true" />
       <div className="cinema-scanlines" aria-hidden="true" />
+      <div className="cinema-grain" aria-hidden="true" />
       <div className="cinema-vignette" aria-hidden="true" />
       <div className="cinema-lens-flare" aria-hidden="true" />
 
@@ -459,7 +460,7 @@ export function CinematicIntro({
                 </div>
                 <div className="cinema-orbit-tags">
                   {ORBIT_BADGES.map((badge, i) => (
-                    <span key={badge} className={`cinema-orbit-chip chip-${i + 1}`}>
+                    <span key={badge} className={`cinema-orbit-chip liquid-glass-rim chip-${i + 1}`}>
                       {badge}
                     </span>
                   ))}
@@ -471,7 +472,7 @@ export function CinematicIntro({
           {sceneIdx === 2 && (
             <div key="shot-3" className="cinema-shot cinema-shot-3">
               <div className="cinema-match-hud">
-                <div className="cinema-hud-card">
+                <div className="cinema-hud-card liquid-glass-rim">
                   <span className="cinema-hud-label">SEMANTIC ROLE FIT</span>
                   <span className="cinema-hud-score">97%</span>
                   <div className="cinema-hud-bars">

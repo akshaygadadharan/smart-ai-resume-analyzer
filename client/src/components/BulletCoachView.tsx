@@ -177,12 +177,8 @@ export function BulletCoachView({
                       return (
                         <div
                           key={cKey}
-                          style={{
-                            padding: '10px 12px',
-                            borderRadius: 9,
-                            background: 'var(--bg-muted)',
-                            border: '1px solid var(--border-strong)',
-                          }}
+                          className="glass-item-block"
+                          style={{ padding: '12px 14px' }}
                         >
                           <div className="row-between" style={{ marginBottom: 4 }}>
                             <div className="row-gap">

@@ -127,15 +127,7 @@ export function AtsAuditView({ report }: { report: FullAnalysisReport }) {
             6-Point ATS Structural &amp; Content Diagnostics
           </h3>
           {atsAudit.checks.map((c) => (
-            <div
-              key={c.id}
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: '11px 13px',
-                background: 'var(--bg-elevated)',
-              }}
-            >
+            <div key={c.id} className="glass-item-block">
               <div className="row-between">
                 <div className="row-gap">
                   {statusIcon(c.status)}
@@ -147,7 +139,7 @@ export function AtsAuditView({ report }: { report: FullAnalysisReport }) {
               </div>
               <div className="progress-track" style={{ margin: '8px 0' }}>
                 <div
-                  className="progress-fill"
+                  className="progress-fill progress-fill-anim"
                   style={{
                     width: `${c.score}%`,
                     background:

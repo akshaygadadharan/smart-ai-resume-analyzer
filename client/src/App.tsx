@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Box,
   BrainCircuit,
@@ -7,6 +8,7 @@ import {
   EyeOff,
   FileCheck2,
   History,
+  Menu,
   MessageSquare,
   Moon,
   Settings,
@@ -18,6 +20,7 @@ import {
   Upload,
   Users,
   Wand2,
+  X,
 } from 'lucide-react';
 import type {
   CareerTrack,
@@ -110,6 +113,16 @@ export function App() {
   const [fxEnabled, setFxEnabled] = useState<boolean>(() => safeGetStorage('smart_ai_fx_3d_v1') !== 'off');
   const [docxTemplate, setDocxTemplate] = useState<DocxTemplateId>('classic');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   const [revisions, setRevisions] = useState<ResumeRevision[]>(() => {
     try {
@@ -124,6 +137,44 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
     safeSetStorage(THEME_KEY, theme);
   }, [theme]);
+
+  // MotionSites desktop pointer spotlight tracking on cards (hover-capable fine pointers only)
+  useEffect(() => {
+    if (!fxEnabled || typeof window === 'undefined' || !window.matchMedia) return;
+    const pointerOk = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    ).matches;
+    if (!pointerOk) return;
+
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let activeCard: HTMLElement | null = null;
+
+    const flush = () => {
+      rafId = 0;
+      if (!activeCard) return;
+      const rect = activeCard.getBoundingClientRect();
+      activeCard.style.setProperty('--mx', `${(lastX - rect.left).toFixed(1)}px`);
+      activeCard.style.setProperty('--my', `${(lastY - rect.top).toFixed(1)}px`);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      const card = target?.closest('.card, .kpi-card') as HTMLElement | null;
+      if (!card) return;
+      activeCard = card;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(flush);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [fxEnabled]);
 
   useEffect(() => {
     safeSetStorage(REVISIONS_KEY, JSON.stringify(revisions.slice(-MAX_REVISIONS)));
@@ -381,76 +432,147 @@ export function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">
-            <BrainCircuit size={20} />
+            <BrainCircuit size={18} />
           </div>
-          <div>
-            <h1 className="brand-title">Smart AI Resume Analyzer</h1>
-            <p className="brand-sub">
-              Intelligent ATS Scoring, Skill Gap Diagnostics &amp; Career Optimization Platform
-            </p>
-          </div>
+          <h1 className="brand-title">Smart AI Resume Analyzer</h1>
         </div>
 
         <div className="topbar-actions">
           {report && (
             <span
-              className={`pill ${report.security.status === 'clean' ? 'pill-green' : 'pill-red'}`}
+              className={`pill pill-compact ${report.security.status === 'clean' ? 'pill-green' : 'pill-red'}`}
               title="Scans resume for hidden zero-width characters & prompt-injection payloads"
             >
               {report.security.status === 'clean' ? <ShieldCheck size={12} /> : <ShieldAlert size={12} />}
-              {report.security.status === 'clean' ? 'Security: Clean' : `Risk: ${report.security.riskLevel}`}
+              {report.security.status === 'clean' ? 'Clean' : report.security.riskLevel}
             </span>
           )}
 
           <button
+            id="header-menu-btn"
             type="button"
-            className={`btn btn-sm ${redactPii ? 'btn-teal' : ''}`}
-            onClick={() => setRedactPii((v) => !v)}
-            title="Mask Name, Email, Phone, URLs & Location before sending text to external LLMs"
+            className="btn btn-sm menu-trigger-btn"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            aria-controls="header-utility-menu"
+            aria-label="Open Workspace Controls Menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
           >
-            <EyeOff size={14} /> {redactPii ? 'PII Redact: ON' : 'PII Redact: OFF'}
-          </button>
-
-          <span className={`pill ${llmConfig ? 'pill-accent' : 'pill-muted'}`}>
-            <Sparkles size={12} />
-            {llmConfig
-              ? `${llmConfig.provider === 'ollama' || llmConfig.provider === 'custom' ? 'Local AI' : 'Live AI'} (${llmConfig.provider})`
-              : 'Offline BM25 + NLP'}
-          </span>
-
-          <button
-            type="button"
-            className={`btn btn-sm ${fxEnabled ? 'btn-primary' : ''}`}
-            onClick={() => {
-              setFxEnabled((prev) => {
-                const next = !prev;
-                safeSetStorage('smart_ai_fx_3d_v1', next ? 'on' : 'off');
-                return next;
-              });
-            }}
-            title="Toggle 3D holographic animations and perspective card tilt"
-          >
-            <Box size={14} /> {fxEnabled ? '3D FX: ON' : '3D FX: OFF'}
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => setSettingsOpen(true)}
-          >
-            <Settings size={14} /> AI Key
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-sm"
-            aria-label="Toggle Color Theme"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          >
-            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            <Menu size={16} />
+            <span className="menu-trigger-label">Menu</span>
           </button>
         </div>
       </header>
+
+      {menuOpen &&
+        typeof document !== 'undefined' &&
+        document.body &&
+        createPortal(
+          <div
+            id="header-utility-menu"
+            className="menu-drawer-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Workspace Settings Menu"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMenuOpen(false);
+            }}
+          >
+            <div className="menu-drawer-panel liquid-glass-rim stack-sm">
+              <div className="modal-sheet-handle" aria-hidden="true" />
+              <div className="row-between">
+                <span className="menu-drawer-heading">Workspace Controls</span>
+                <button
+                  type="button"
+                  className="btn btn-sm modal-close-btn"
+                  aria-label="Close Menu"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div className="menu-status-row">
+                <span className="menu-item-label">Engine Mode</span>
+                <span className={`pill ${llmConfig ? 'pill-accent' : 'pill-muted'}`}>
+                  <Sparkles size={12} />
+                  {llmConfig
+                    ? `${llmConfig.provider === 'ollama' || llmConfig.provider === 'custom' ? 'Local AI' : 'Live AI'} (${llmConfig.provider})`
+                    : 'Offline BM25 + NLP'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className={`btn menu-action-row ${redactPii ? 'btn-teal' : ''}`}
+                onClick={() => setRedactPii((v) => !v)}
+                title="Mask Name, Email, Phone, URLs & Location before sending text to external LLMs"
+              >
+                <span className="row-gap">
+                  <EyeOff size={15} /> PII Redact
+                </span>
+                <span className={`pill ${redactPii ? 'pill-green' : 'pill-muted'}`}>
+                  {redactPii ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`btn menu-action-row ${fxEnabled ? 'btn-primary' : ''}`}
+                onClick={() => {
+                  setFxEnabled((prev) => {
+                    const next = !prev;
+                    safeSetStorage('smart_ai_fx_3d_v1', next ? 'on' : 'off');
+                    return next;
+                  });
+                }}
+                title="Toggle 3D holographic animations and motion effects"
+              >
+                <span className="row-gap">
+                  <Box size={15} /> 3D FX
+                </span>
+                <span className={`pill ${fxEnabled ? 'pill-accent' : 'pill-muted'}`}>
+                  {fxEnabled ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              <button
+                id="ai-key-btn"
+                type="button"
+                className={`btn menu-action-row ${llmConfig ? 'btn-teal' : ''}`}
+                aria-haspopup="dialog"
+                aria-expanded={settingsOpen}
+                aria-controls="ai-key-modal"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSettingsOpen(true);
+                }}
+              >
+                <span className="row-gap">
+                  <Settings size={15} /> AI Key
+                </span>
+                <span className="dim menu-action-hint">
+                  {llmConfig ? llmConfig.provider : 'Configure'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="btn menu-action-row"
+                aria-label="Toggle Color Theme"
+                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              >
+                <span className="row-gap">
+                  {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} Theme
+                </span>
+                <span className="pill pill-muted">
+                  {theme === 'dark' ? 'Dark' : 'Light'}
+                </span>
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       <nav className="nav-tabs" aria-label="Primary Diagnostic Views">
         {tabs.map((t) => {
@@ -474,112 +596,114 @@ export function App() {
       <main className="main-content">
         {error && <div className="banner-error">{error}</div>}
 
-        {activeTab === 'intake' && (
-          <IntakeWorkspace
-            resumeText={resumeText}
-            setResumeText={setResumeText}
-            fileName={fileName}
-            jdText={jdText}
-            setJdText={setJdText}
-            trackId={trackId}
-            setTrackId={setTrackId}
-            tracks={tracks}
-            sampleResumes={sampleResumes}
-            sampleJds={sampleJds}
-            parsedPreview={parsedPreview}
-            jdDirty={Boolean(report && (jdText !== lastAnalyzedJd || trackId !== lastAnalyzedTrack))}
-            isLoading={isLoading}
-            onFileUpload={handleFileUpload}
-            onAnalyze={() => runDiagnostics({ note: `Manual run (${fileName})`, switchToOverview: true })}
-            onReanalyzeJd={() => runDiagnostics({ note: `Updated JD/Track (${fileName})`, switchToOverview: false })}
-            onLoadSamplePair={handleLoadSamplePair}
-          />
-        )}
+        <div key={activeTab} className="ms-stage-enter">
+          {activeTab === 'intake' && (
+            <IntakeWorkspace
+              resumeText={resumeText}
+              setResumeText={setResumeText}
+              fileName={fileName}
+              jdText={jdText}
+              setJdText={setJdText}
+              trackId={trackId}
+              setTrackId={setTrackId}
+              tracks={tracks}
+              sampleResumes={sampleResumes}
+              sampleJds={sampleJds}
+              parsedPreview={parsedPreview}
+              jdDirty={Boolean(report && (jdText !== lastAnalyzedJd || trackId !== lastAnalyzedTrack))}
+              isLoading={isLoading}
+              onFileUpload={handleFileUpload}
+              onAnalyze={() => runDiagnostics({ note: `Manual run (${fileName})`, switchToOverview: true })}
+              onReanalyzeJd={() => runDiagnostics({ note: `Updated JD/Track (${fileName})`, switchToOverview: false })}
+              onLoadSamplePair={handleLoadSamplePair}
+            />
+          )}
 
-        {activeTab === 'overview' && report && (
-          <OverviewDashboard
-            report={report}
-            fxEnabled={fxEnabled}
-            onNavigateTab={(tab) => setActiveTab(tab as TabId)}
-          />
-        )}
+          {activeTab === 'overview' && report && (
+            <OverviewDashboard
+              report={report}
+              fxEnabled={fxEnabled}
+              onNavigateTab={(tab) => setActiveTab(tab as TabId)}
+            />
+          )}
 
-        {activeTab === 'ats' && report && <AtsAuditView report={report} />}
+          {activeTab === 'ats' && report && <AtsAuditView report={report} />}
 
-        {activeTab === 'skills' && report && <SkillGapView report={report} />}
+          {activeTab === 'skills' && report && <SkillGapView report={report} />}
 
-        {activeTab === 'careers' && report && (
-          <CareerRecommendationsView
-            report={report}
-            onSelectTrack={(nextTrackId) => {
-              const matchedJd = sampleJds.find((j) => j.track === nextTrackId)?.text;
-              setTrackId(nextTrackId);
-              if (matchedJd) setJdText(matchedJd);
-              void runDiagnostics({
-                track: nextTrackId,
-                jd: matchedJd || jdText,
-                note: `Switched track to ${nextTrackId}`,
-                switchToOverview: false,
-              });
-            }}
-          />
-        )}
+          {activeTab === 'careers' && report && (
+            <CareerRecommendationsView
+              report={report}
+              onSelectTrack={(nextTrackId) => {
+                const matchedJd = sampleJds.find((j) => j.track === nextTrackId)?.text;
+                setTrackId(nextTrackId);
+                if (matchedJd) setJdText(matchedJd);
+                void runDiagnostics({
+                  track: nextTrackId,
+                  jd: matchedJd || jdText,
+                  note: `Switched track to ${nextTrackId}`,
+                  switchToOverview: false,
+                });
+              }}
+            />
+          )}
 
-        {activeTab === 'bullets' && report && (
-          <BulletCoachView
-            report={report}
-            resumeText={resumeText}
-            setResumeText={setResumeText}
-            llmConfig={llmConfig}
-            docxTemplate={docxTemplate}
-            setDocxTemplate={setDocxTemplate}
-            isReanalyzing={isLoading}
-            onReanalyzeDraft={(note) =>
-              runDiagnostics({ text: resumeText, note, switchToOverview: false })
-            }
-          />
-        )}
+          {activeTab === 'bullets' && report && (
+            <BulletCoachView
+              report={report}
+              resumeText={resumeText}
+              setResumeText={setResumeText}
+              llmConfig={llmConfig}
+              docxTemplate={docxTemplate}
+              setDocxTemplate={setDocxTemplate}
+              isReanalyzing={isLoading}
+              onReanalyzeDraft={(note) =>
+                runDiagnostics({ text: resumeText, note, switchToOverview: false })
+              }
+            />
+          )}
 
-        {activeTab === 'studio' && report && (
-          <CareerStudioView
-            key={report.analyzedAt}
-            report={report}
-            resumeText={resumeText}
-            jdText={jdText}
-            llmConfig={llmConfig}
-          />
-        )}
+          {activeTab === 'studio' && report && (
+            <CareerStudioView
+              key={report.analyzedAt}
+              report={report}
+              resumeText={resumeText}
+              jdText={jdText}
+              llmConfig={llmConfig}
+            />
+          )}
 
-        {activeTab === 'ranker' && (
-          <RecruiterRankView
-            jdText={jdText}
-            trackId={trackId}
-            tracks={tracks}
-            sampleResumes={sampleResumes}
-            sampleJds={sampleJds}
-          />
-        )}
+          {activeTab === 'ranker' && (
+            <RecruiterRankView
+              jdText={jdText}
+              trackId={trackId}
+              tracks={tracks}
+              sampleResumes={sampleResumes}
+              sampleJds={sampleJds}
+            />
+          )}
 
-        {activeTab === 'versions' && (
-          <VersionTrackerView
-            revisions={revisions}
-            currentReport={report}
-            docxTemplate={docxTemplate}
-            setDocxTemplate={setDocxTemplate}
-            onRestoreRevision={(rev) => {
-              setResumeText(rev.resumeText);
-              void runDiagnostics({
-                text: rev.resumeText,
-                note: `Restored ${rev.versionLabel}`,
-                switchToOverview: true,
-              });
-            }}
-            onClearRevisions={() => {
-              setRevisions([]);
-              void clearWorkspaceRevisions();
-            }}
-          />
-        )}
+          {activeTab === 'versions' && (
+            <VersionTrackerView
+              revisions={revisions}
+              currentReport={report}
+              docxTemplate={docxTemplate}
+              setDocxTemplate={setDocxTemplate}
+              onRestoreRevision={(rev) => {
+                setResumeText(rev.resumeText);
+                void runDiagnostics({
+                  text: rev.resumeText,
+                  note: `Restored ${rev.versionLabel}`,
+                  switchToOverview: true,
+                });
+              }}
+              onClearRevisions={() => {
+                setRevisions([]);
+                void clearWorkspaceRevisions();
+              }}
+            />
+          )}
+        </div>
       </main>
 
       <SettingsModal

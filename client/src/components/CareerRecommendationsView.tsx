@@ -64,18 +64,7 @@ export function CareerRecommendationsView({
 
         <div className="grid-2">
           {recommendedRoles.map((role, idx) => (
-            <div
-              key={role.roleId}
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 12,
-                padding: '14px 16px',
-                background: 'var(--bg-elevated)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
+            <div key={role.roleId} className="glass-item-block glass-item-col">
               <div className="row-between">
                 <div>
                   <span className="dim" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
@@ -141,18 +130,7 @@ export function CareerRecommendationsView({
 
         <div className="grid-2">
           {recommendedCourses.map((course) => (
-            <div
-              key={`${course.skill}-${course.title}`}
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 12,
-                padding: '13px 15px',
-                background: 'var(--bg-elevated)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 7,
-              }}
-            >
+            <div key={`${course.skill}-${course.title}`} className="glass-item-block glass-item-col">
               <div className="row-between">
                 <span className="pill pill-accent">
                   <BookOpen size={12} /> {course.skill}

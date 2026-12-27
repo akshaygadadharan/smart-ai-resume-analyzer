@@ -112,15 +112,7 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
           ) : (
             <div className="stack-sm" style={{ maxHeight: 360, overflowY: 'auto' }}>
               {match.missingSkills.map((gap) => (
-                <div
-                  key={gap.skill}
-                  style={{
-                    border: '1px solid var(--border)',
-                    borderRadius: 10,
-                    padding: '10px 12px',
-                    background: 'var(--bg-elevated)',
-                  }}
-                >
+                <div key={gap.skill} className="glass-item-block">
                   <div className="row-between">
                     <div className="row-gap">
                       <PlusCircle size={15} color="var(--amber)" />
@@ -151,6 +143,7 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
             Paste a Job Description on the Intake tab to inspect line-by-line semantic requirement matching.
           </p>
         ) : (
+          <div className="table-scroll">
           <table className="data-table">
             <thead>
               <tr>
@@ -192,6 +185,7 @@ export function SkillGapView({ report }: { report: FullAnalysisReport }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

@@ -1,5 +1,16 @@
-import { useMemo, useState } from 'react';
-import { Award, Briefcase, CheckSquare, Compass, GraduationCap, Sliders, Square, TrendingUp } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Award,
+  Briefcase,
+  CheckSquare,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  GraduationCap,
+  Sliders,
+  Square,
+  TrendingUp,
+} from 'lucide-react';
 import type { FullAnalysisReport } from '../types/resume';
 import { Neural3DCanvas } from './Neural3DCanvas';
 
@@ -13,13 +24,47 @@ function ScoreGauge({ label, value, color }: { label: string; value: number; col
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, value));
-  const offset = circumference - (clamped / 100) * circumference;
+  const [displayValue, setDisplayValue] = useState(clamped);
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setDisplayValue(clamped);
+      return;
+    }
+
+    let raf = 0;
+    const duration = 750;
+    const start = performance.now();
+    setDisplayValue(0);
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayValue(Math.round(clamped * eased));
+      if (t < 1) {
+        raf = window.requestAnimationFrame(step);
+      } else {
+        setDisplayValue(clamped);
+      }
+    };
+
+    raf = window.requestAnimationFrame(step);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [clamped]);
+
+  const offset = circumference - (displayValue / 100) * circumference;
 
   return (
-    <div className="kpi-card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <div className="kpi-card score-kpi-card">
       <svg width="92" height="92" viewBox="0 0 92 92" aria-label={`${label}: ${clamped} out of 100`}>
         <circle cx="46" cy="46" r={radius} fill="none" stroke="var(--bg-muted)" strokeWidth="8" />
         <circle
+          className="gauge-ring-progress"
           cx="46"
           cy="46"
           r={radius}
@@ -39,13 +84,17 @@ function ScoreGauge({ label, value, color }: { label: string; value: number; col
           fontSize="18"
           fontWeight="800"
         >
-          {clamped}
+          {displayValue}
         </text>
       </svg>
       <div>
         <div className="kpi-label">{label}</div>
-        <div style={{ fontSize: '0.82rem', marginTop: 4 }} className="muted">
-          {clamped >= 82 ? 'Strong Readiness' : clamped >= 65 ? 'Competitive · Polishable' : 'Needs Targeted Fixes'}
+        <div className="muted kpi-subtext">
+          {clamped >= 82
+            ? 'Strong Readiness'
+            : clamped >= 65
+              ? 'Competitive · Polishable'
+              : 'Needs Targeted Fixes'}
         </div>
       </div>
     </div>
@@ -64,20 +113,34 @@ function BenchmarkRadarSvg({
   const cy = 148;
   const maxR = 96;
 
+  const toCoords = (vals: number[]) =>
+    vals.map((v, i) => {
+      const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const r = (Math.max(0, Math.min(100, v)) / 100) * maxR;
+      return {
+        x: cx + Math.cos(angle) * r,
+        y: cy + Math.sin(angle) * r,
+      };
+    });
+
   const toPoints = (vals: number[]) =>
-    vals
-      .map((v, i) => {
-        const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-        const r = (Math.max(0, Math.min(100, v)) / 100) * maxR;
-        return `${(cx + Math.cos(angle) * r).toFixed(1)},${(cy + Math.sin(angle) * r).toFixed(1)}`;
-      })
+    toCoords(vals)
+      .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
       .join(' ');
 
-  const candPoints = toPoints(axes.map((a) => candidate[a] || 0));
+  const candVals = axes.map((a) => candidate[a] || 0);
+  const candCoords = toCoords(candVals);
+  const candPoints = toPoints(candVals);
   const benchPoints = toPoints(axes.map((a) => benchmark[a] || 80));
 
   return (
-    <svg viewBox="0 0 350 300" style={{ width: '100%', maxWidth: 370, display: 'block', margin: '0 auto' }}>
+    <svg viewBox="0 0 350 300" className="radar-svg">
+      <defs>
+        <linearGradient id="radarCandFill" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="rgba(59, 130, 246, 0.34)" />
+          <stop offset="100%" stopColor="rgba(45, 212, 191, 0.24)" />
+        </linearGradient>
+      </defs>
       {[25, 50, 75, 100].map((ring) => (
         <polygon
           key={ring}
@@ -117,18 +180,32 @@ function BenchmarkRadarSvg({
         );
       })}
       <polygon
+        className="radar-bench-poly"
         points={benchPoints}
-        fill="rgba(45, 212, 191, 0.14)"
+        fill="rgba(45, 212, 191, 0.1)"
         stroke="var(--teal)"
         strokeWidth="2"
         strokeDasharray="5 3"
       />
-      <polygon
-        points={candPoints}
-        fill="rgba(79, 140, 255, 0.24)"
-        stroke="var(--accent)"
-        strokeWidth="2.5"
-      />
+      <g className="radar-cand-group">
+        <polygon
+          points={candPoints}
+          fill="url(#radarCandFill)"
+          stroke="var(--accent)"
+          strokeWidth="2.5"
+        />
+        {candCoords.map((pt, idx) => (
+          <circle
+            key={axes[idx]}
+            cx={pt.x}
+            cy={pt.y}
+            r="3.8"
+            fill="#2dd4bf"
+            stroke="#040711"
+            strokeWidth="1.5"
+          />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -136,6 +213,7 @@ function BenchmarkRadarSvg({
 export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: OverviewDashboardProps) {
   const { atsAudit, match, bullets } = report;
   const [simulatedFixIds, setSimulatedFixIds] = useState<string[]>([]);
+  const [showAllFixes, setShowAllFixes] = useState(false);
 
   const toggleSim = (id: string) => {
     setSimulatedFixIds((prev) =>
@@ -154,6 +232,9 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
     }));
     return [...atsAudit.fixChecklist, ...gapFixes].sort((a, b) => b.impactPoints - a.impactPoints);
   }, [atsAudit.fixChecklist, match.missingSkills]);
+
+  const visibleFixes = showAllFixes ? combinedFixes : combinedFixes.slice(0, 3);
+  const hiddenCount = Math.max(0, combinedFixes.length - 3);
 
   const projectedBoost = combinedFixes
     .filter((f) => simulatedFixIds.includes(f.id))
@@ -190,87 +271,60 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
         />
       </div>
 
+      {/* Top 3 Priority Fixes First + Animated Benchmark Radar */}
       <div className="grid-2">
-        <div className="card">
-          <div className="row-between" style={{ marginBottom: 8 }}>
-            <h3 className="card-title" style={{ margin: 0 }}>
-              <Compass size={17} color="var(--accent)" />
-              Career Track Benchmark ({match.track.label})
-            </h3>
-            <div className="row-gap" style={{ fontSize: '0.78rem' }}>
-              <span className="pill pill-accent">Candidate</span>
-              <span className="pill pill-muted" style={{ borderColor: 'var(--teal)', color: 'var(--teal)' }}>
-                Top-10% Bar
-              </span>
-            </div>
-          </div>
-          <BenchmarkRadarSvg
-            candidate={match.candidateRadar}
-            benchmark={match.benchmarkRadar}
-          />
-          <div className="row-between" style={{ marginTop: 10, fontSize: '0.82rem' }}>
-            <span className="muted">
-              Experience alignment: <strong>{match.experienceAlignmentNote}</strong>
-            </span>
-            <span className="muted">
-              Skill match: <strong>{match.skillCoverageScore}%</strong>
-            </span>
-          </div>
-        </div>
-
         <div className="card stack-sm">
           <div className="row-between">
             <h3 className="card-title" style={{ margin: 0 }}>
-              <Sliders size={17} color="var(--teal)" />
-              What-If Score Simulator &amp; Fix ROI
+              <Sliders size={18} color="var(--teal)" />
+              Top 3 Priority Fixes &amp; Score Simulator
             </h3>
             <span className="pill pill-green">
               Projected: {projectedScore}/100 ({projectedBoost > 0 ? `+${projectedBoost}` : '+0'} pts)
             </span>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: '0.83rem' }}>
-            Toggle high-ROI improvements below to preview your projected score before editing your resume.
+          <p className="muted kpi-subtext" style={{ margin: 0 }}>
+            Highest-ROI improvements ranked first. Toggle any fix to simulate your projected score.
           </p>
 
-          <div className="stack-sm" style={{ maxHeight: 310, overflowY: 'auto' }}>
+          <div className="stack-sm">
             {combinedFixes.length === 0 ? (
               <div className="pill pill-green">
                 <Award size={15} /> No major issues detected — resume is strongly optimized!
               </div>
             ) : (
-              combinedFixes.map((item) => {
+              visibleFixes.map((item, idx) => {
                 const checked = simulatedFixIds.includes(item.id);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => toggleSim(item.id)}
-                    style={{
-                      textAlign: 'left',
-                      background: checked ? 'var(--teal-soft)' : 'var(--bg-elevated)',
-                      border: `1px solid ${checked ? 'var(--teal)' : 'var(--border)'}`,
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      display: 'flex',
-                      gap: 10,
-                      alignItems: 'flex-start',
-                    }}
+                    className={`fix-sim-btn ${checked ? 'is-checked' : ''}`}
                   >
                     {checked ? (
-                      <CheckSquare size={18} color="var(--teal)" style={{ flexShrink: 0, marginTop: 2 }} />
+                      <CheckSquare size={18} color="var(--teal)" className="fix-sim-icon" />
                     ) : (
-                      <Square size={18} color="var(--text-dim)" style={{ flexShrink: 0, marginTop: 2 }} />
+                      <Square size={18} color="var(--text-dim)" className="fix-sim-icon" />
                     )}
-                    <div style={{ flex: 1 }}>
+                    <div className="fix-sim-body">
                       <div className="row-between">
-                        <strong style={{ fontSize: '0.86rem' }}>{item.title}</strong>
-                        <span className={`pill ${item.priority === 'High' ? 'pill-red' : item.priority === 'Medium' ? 'pill-amber' : 'pill-muted'}`}>
+                        <strong className="fix-sim-title">
+                          #{idx + 1} · {item.title}
+                        </strong>
+                        <span
+                          className={`pill ${
+                            item.priority === 'High'
+                              ? 'pill-red'
+                              : item.priority === 'Medium'
+                                ? 'pill-amber'
+                                : 'pill-muted'
+                          }`}
+                        >
                           +{item.impactPoints} pts · {item.priority}
                         </span>
                       </div>
-                      <div className="muted" style={{ fontSize: '0.79rem', marginTop: 3 }}>
-                        {item.instruction}
-                      </div>
+                      <div className="muted fix-sim-desc">{item.instruction}</div>
                     </div>
                   </button>
                 );
@@ -278,8 +332,30 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
             )}
           </div>
 
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              className="btn btn-sm btn-hero-glass"
+              onClick={() => setShowAllFixes((prev) => !prev)}
+            >
+              {showAllFixes ? (
+                <>
+                  <ChevronUp size={14} /> Show Top 3 Fixes Only
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={14} /> Show {hiddenCount} More Fix{hiddenCount === 1 ? '' : 'es'}
+                </>
+              )}
+            </button>
+          )}
+
           <div className="row-gap" style={{ marginTop: 4 }}>
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => onNavigateTab('bullets')}>
+            <button
+              type="button"
+              className="btn btn-sm btn-cta-gradient"
+              onClick={() => onNavigateTab('bullets')}
+            >
               <TrendingUp size={14} /> Rewrite Weak Bullets ({bullets.weakCount})
             </button>
             <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('skills')}>
@@ -293,13 +369,39 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
             </button>
           </div>
         </div>
+
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Compass size={18} color="var(--accent)" />
+              Career Track Benchmark ({match.track.label})
+            </h3>
+            <div className="row-gap" style={{ fontSize: '0.78rem' }}>
+              <span className="pill pill-accent">Candidate</span>
+              <span className="pill pill-teal-outline">Top-10% Bar</span>
+            </div>
+          </div>
+          <BenchmarkRadarSvg
+            key={report.analyzedAt}
+            candidate={match.candidateRadar}
+            benchmark={match.benchmarkRadar}
+          />
+          <div className="row-between radar-footer-meta">
+            <span className="muted">
+              Experience alignment: <strong>{match.experienceAlignmentNote}</strong>
+            </span>
+            <span className="muted">
+              Skill match: <strong>{match.skillCoverageScore}%</strong>
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="grid-2">
         <div className="card stack-sm">
           <div className="row-between">
             <h3 className="card-title" style={{ margin: 0 }}>
-              <Briefcase size={17} color="var(--accent)" />
+              <Briefcase size={18} color="var(--accent)" />
               Top Recommended Job Roles
             </h3>
             <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('careers')}>
@@ -308,19 +410,10 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
           </div>
           <div className="stack-sm">
             {(report.recommendedRoles || []).slice(0, 3).map((r) => (
-              <div
-                key={r.roleId}
-                className="row-between"
-                style={{
-                  padding: '8px 11px',
-                  borderRadius: 9,
-                  background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border)',
-                }}
-              >
+              <div key={r.roleId} className="row-between glass-item-row">
                 <div>
-                  <strong style={{ fontSize: '0.86rem' }}>{r.title}</strong>
-                  <div className="dim" style={{ fontSize: '0.76rem' }}>{r.reason}</div>
+                  <strong className="glass-item-title">{r.title}</strong>
+                  <div className="dim glass-item-sub">{r.reason}</div>
                 </div>
                 <span className={`pill ${r.fitScore >= 75 ? 'pill-green' : 'pill-accent'}`}>
                   {r.fitScore}% Fit
@@ -333,7 +426,7 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
         <div className="card stack-sm">
           <div className="row-between">
             <h3 className="card-title" style={{ margin: 0 }}>
-              <GraduationCap size={17} color="var(--teal)" />
+              <GraduationCap size={18} color="var(--teal)" />
               Skill Balance &amp; Recommended Courses
             </h3>
             <button type="button" className="btn btn-sm" onClick={() => onNavigateTab('careers')}>
@@ -350,19 +443,10 @@ export function OverviewDashboard({ report, fxEnabled, onNavigateTab }: Overview
           </div>
           <div className="stack-sm">
             {(report.recommendedCourses || []).slice(0, 3).map((c) => (
-              <div
-                key={`${c.skill}-${c.title}`}
-                className="row-between"
-                style={{
-                  padding: '8px 11px',
-                  borderRadius: 9,
-                  background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border)',
-                }}
-              >
+              <div key={`${c.skill}-${c.title}`} className="row-between glass-item-row">
                 <div>
-                  <strong style={{ fontSize: '0.84rem' }}>{c.title}</strong>
-                  <div className="dim" style={{ fontSize: '0.75rem' }}>
+                  <strong className="glass-item-title">{c.title}</strong>
+                  <div className="dim glass-item-sub">
                     {c.skill} · {c.provider} ({c.cost})
                   </div>
                 </div>

@@ -40,12 +40,14 @@ function TrendSvg({ revisions }: { revisions: ResumeRevision[] }) {
         );
       })}
       <polyline
+        className="trend-line-anim"
         fill="none"
         stroke="var(--teal)"
         strokeWidth="2.5"
         points={toCoords(revisions.map((r) => r.atsScore))}
       />
       <polyline
+        className="trend-line-anim"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="3"
@@ -183,46 +185,48 @@ export function VersionTrackerView({
             Run an analysis or click <strong>Re-Score &amp; Save Version</strong> in Bullet Coach to begin tracking your score improvements across revisions.
           </p>
         ) : (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Version</th>
-                <th>Timestamp</th>
-                <th>Track</th>
-                <th>Note</th>
-                <th>Fit</th>
-                <th>ATS</th>
-                <th>Skills</th>
-                <th>Bullets</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...revisions].reverse().map((rev) => (
-                <tr key={rev.id}>
-                  <td><strong>{rev.versionLabel}</strong></td>
-                  <td className="dim" style={{ fontSize: '0.78rem' }}>
-                    {new Date(rev.createdAt).toLocaleString()}
-                  </td>
-                  <td>{rev.trackLabel}</td>
-                  <td>{rev.note}</td>
-                  <td><strong>{rev.overallFitScore}</strong></td>
-                  <td>{rev.atsScore}</td>
-                  <td>{rev.skillCoverageScore}%</td>
-                  <td>{rev.impactScore}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => onRestoreRevision(rev)}
-                    >
-                      <History size={13} /> Restore Text
-                    </button>
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Timestamp</th>
+                  <th>Track</th>
+                  <th>Note</th>
+                  <th>Fit</th>
+                  <th>ATS</th>
+                  <th>Skills</th>
+                  <th>Bullets</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[...revisions].reverse().map((rev) => (
+                  <tr key={rev.id}>
+                    <td><strong>{rev.versionLabel}</strong></td>
+                    <td className="dim" style={{ fontSize: '0.78rem' }}>
+                      {new Date(rev.createdAt).toLocaleString()}
+                    </td>
+                    <td>{rev.trackLabel}</td>
+                    <td>{rev.note}</td>
+                    <td><strong>{rev.overallFitScore}</strong></td>
+                    <td>{rev.atsScore}</td>
+                    <td>{rev.skillCoverageScore}%</td>
+                    <td>{rev.impactScore}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => onRestoreRevision(rev)}
+                      >
+                        <History size={13} /> Restore Text
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

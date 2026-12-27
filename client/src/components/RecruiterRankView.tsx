@@ -308,7 +308,7 @@ export function RecruiterRankView({
             </div>
           </div>
 
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-scroll">
             <table className="data-table">
               <thead>
                 <tr>
@@ -393,12 +393,7 @@ export function RecruiterRankView({
             {compared.map((c) => (
               <div
                 key={c.id}
-                style={{
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: 14,
-                  background: 'var(--bg-elevated)',
-                }}
+                className="glass-item-block"
               >
                 <div className="row-between" style={{ marginBottom: 8 }}>
                   <strong>#{c.rank} {c.candidateName}</strong>
