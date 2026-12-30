@@ -627,7 +627,18 @@ export function App() {
             />
           )}
 
-          {activeTab === 'ats' && report && <AtsAuditView report={report} />}
+          {activeTab === 'ats' && report && (
+            <AtsAuditView
+              report={report}
+              resumeText={resumeText}
+              docxTemplate={docxTemplate}
+              isReanalyzing={isLoading}
+              onApplyAutoFix={(fixedText, note) => {
+                setResumeText(fixedText);
+                void runDiagnostics({ text: fixedText, note, switchToOverview: false });
+              }}
+            />
+          )}
 
           {activeTab === 'skills' && report && <SkillGapView report={report} />}
 

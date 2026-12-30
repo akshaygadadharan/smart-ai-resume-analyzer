@@ -1,5 +1,6 @@
 import type { FullAnalysisReport, RankedCandidate } from '../types/resume';
 import { buildResumeDocxBytes, type DocxTemplateId } from './docxCodec';
+import { buildResumePdfBytes } from './pdfCodec';
 
 export function downloadTextFile(filename: string, content: string, mime = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type: mime });
@@ -27,6 +28,21 @@ export function downloadDocxResume(
   const a = document.createElement('a');
   a.href = url;
   a.download = filename.endsWith('.docx') ? filename : `${filename}.docx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadPdfResume(filename: string, resumeText: string) {
+  const bytes = buildResumePdfBytes(resumeText);
+  const blob = new Blob([bytes.slice()], {
+    type: 'application/pdf',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

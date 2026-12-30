@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { parseResumeText, extractTextFromFile, validateUploadMagicBytes } from '../parsers/resumeParser.mjs';
 import { SAMPLE_DATA } from '../parsers/sampleData.mjs';
 import { auditAtsCompatibility } from '../engine/atsAuditor.mjs';
+import { applyAtsAutoFix } from '../engine/atsAutoFix.mjs';
 import { matchResumeToJd, extractSkillMentions, parseRequiredYearsFromJd } from '../engine/semanticMatcher.mjs';
 import { scoreBullet, generateBulletRewrites, analyzeAllBullets } from '../engine/bulletAnalyzer.mjs';
 import {
@@ -781,4 +782,28 @@ Lead Developer | KochiTech | 2022 - Present
   const nvmrc = fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../../.nvmrc'), 'utf8').trim();
   const ciYml = fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../../.github/workflows/ci.yml'), 'utf8');
   assert.ok(ciYml.includes(nvmrc), `Expected .nvmrc (${nvmrc}) to be covered by ci.yml matrix`);
+});
+
+test('applyAtsAutoFix upgrades weak verbs, missing sections, clichés, and raises ATS score', () => {
+  const weakResume = [
+    'Meera',
+    'meera@example.com',
+    'Projects',
+    '● Worked on\u200B a React website as a hardworking team player.',
+    '• I helped with SQL queries.',
+  ].join('\n');
+
+  const fixed = applyAtsAutoFix(weakResume, {
+    fixId: 'all',
+    matchedSkills: ['React', 'SQL', 'TypeScript'],
+    trackLabel: 'Software Development',
+  });
+
+  assert.equal(fixed.changed, true);
+  assert.ok(fixed.appliedFixes.length >= 3);
+  assert.ok(fixed.afterAtsScore > fixed.beforeAtsScore, `Expected ATS score boost (${fixed.beforeAtsScore} -> ${fixed.afterAtsScore})`);
+  assert.equal(/\u200B/.test(fixed.fixedText), false);
+  assert.ok(fixed.fixedText.includes('PROFESSIONAL SUMMARY'));
+  assert.ok(fixed.fixedText.includes('- Engineered'));
+  assert.equal(/hardworking/i.test(fixed.fixedText), false);
 });

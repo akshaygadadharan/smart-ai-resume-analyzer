@@ -1,7 +1,7 @@
 import { Download, History, Printer, Trash2, TrendingUp } from 'lucide-react';
 import type { FullAnalysisReport, ResumeRevision } from '../types/resume';
 import type { DocxTemplateId } from '../utils/docxCodec';
-import { buildMarkdownReport, downloadDocxResume, downloadTextFile } from '../utils/exportReport';
+import { buildMarkdownReport, downloadDocxResume, downloadPdfResume, downloadTextFile } from '../utils/exportReport';
 
 interface VersionTrackerViewProps {
   revisions: ResumeRevision[];
@@ -107,6 +107,18 @@ export function VersionTrackerView({
               <option value="modern">Template: Modern Tech</option>
               <option value="compact">Template: Compact 1-Page</option>
             </select>
+            <button
+              type="button"
+              className="btn btn-sm btn-teal"
+              onClick={() =>
+                downloadPdfResume(
+                  `${currentReport.parsed.contact.name.replace(/\s+/g, '_')}_Updated_Resume.pdf`,
+                  currentReport.parsed.rawText,
+                )
+              }
+            >
+              <Download size={14} /> Export Updated PDF (.PDF)
+            </button>
             <button
               type="button"
               className="btn btn-sm btn-teal"
