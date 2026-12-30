@@ -37,13 +37,25 @@ export function AtsAuditView({
   onApplyAutoFix,
 }: AtsAuditViewProps) {
   const { atsAudit, parsed, security, privacy, match } = report;
-  const [previewMode, setPreviewMode] = useState<'plain' | 'redacted' | 'autofix'>(
+  const [previewMode, setPreviewMode] = useState<'plain' | 'redacted'>(
     report.redactPii ? 'redacted' : 'plain',
   );
   const [copiedText, setCopiedText] = useState(false);
   const [appliedBanner, setAppliedBanner] = useState('');
+  const [appliedSummaryList, setAppliedSummaryList] = useState<string[]>([]);
+  const [hasAppliedAutoFix, setHasAppliedAutoFix] = useState(false);
   const [scanStage, setScanStage] = useState<number>(3);
   const scanTimersRef = useRef<number[]>([]);
+  const lastFixedTextRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (lastFixedTextRef.current !== null && lastFixedTextRef.current !== resumeText) {
+      lastFixedTextRef.current = null;
+      setHasAppliedAutoFix(false);
+      setAppliedSummaryList([]);
+      setAppliedBanner('');
+    }
+  }, [resumeText]);
 
   useEffect(() => {
     return () => {
@@ -98,12 +110,9 @@ export function AtsAuditView({
   const activePreviewText =
     previewMode === 'redacted'
       ? privacy.redactedText
-      : previewMode === 'autofix'
-        ? autoFixPreview.fixedText
-        : parsed.atsPlainText;
+      : parsed.atsPlainText;
 
   const safeCandidateFilePrefix = (parsed.contact.name || 'Candidate').replace(/[^A-Za-z0-9_-]+/g, '_');
-  const exportReadyText = autoFixPreview.changed ? autoFixPreview.fixedText : resumeText;
 
   const handleCopyPreview = async () => {
     try {
@@ -116,16 +125,16 @@ export function AtsAuditView({
   };
 
   const handleApplyFix = (fixId: string, label: string) => {
-    const res =
-      fixId === 'all'
-        ? autoFixPreview
-        : applyAtsAutoFix(resumeText, {
-            fixId,
-            matchedSkills,
-            trackLabel: match.track.label,
-          });
+    const res = applyAtsAutoFix(resumeText, {
+      fixId,
+      matchedSkills,
+      trackLabel: match.track.label,
+    });
     if (!res.changed) return;
+    lastFixedTextRef.current = res.fixedText;
     setPreviewMode('plain');
+    setHasAppliedAutoFix(true);
+    setAppliedSummaryList(res.appliedFixes as string[]);
     setAppliedBanner(
       `${label}: ${res.beforeAtsScore} → ${res.afterAtsScore}/100 (${res.atsDelta >= 0 ? `+${res.atsDelta}` : res.atsDelta} pts).`,
     );
@@ -180,10 +189,10 @@ export function AtsAuditView({
             </p>
           </div>
           <div className="row-gap">
-            <span className={`pill ${autoFixPreview.atsDelta > 0 ? 'pill-green' : 'pill-teal-outline'}`}>
+            <span className={`pill ${autoFixPreview.changed ? 'pill-amber' : 'pill-teal-outline'}`}>
               <Sparkles size={12} />
               {autoFixPreview.changed
-                ? `Auto-Fix Preview: ${autoFixPreview.beforeAtsScore} → ${autoFixPreview.afterAtsScore}/100 (+${Math.max(0, autoFixPreview.atsDelta)} pts)`
+                ? `${autoFixPreview.appliedFixes.length} ATS Issue(s) Fixable (+${Math.max(0, autoFixPreview.atsDelta)} pts)`
                 : `ATS Optimized (${atsAudit.atsScore}/100)`}
             </span>
           </div>
@@ -196,9 +205,9 @@ export function AtsAuditView({
           </div>
         )}
 
-        {autoFixPreview.appliedFixes.length > 0 && (
+        {hasAppliedAutoFix && appliedSummaryList.length > 0 && (
           <div className="chip-wrap">
-            {(autoFixPreview.appliedFixes as string[]).map((summary: string, i: number) => (
+            {appliedSummaryList.map((summary: string, i: number) => (
               <span key={i} className="pill pill-muted">
                 <Check size={12} color="var(--teal)" />
                 {summary}
@@ -226,11 +235,14 @@ export function AtsAuditView({
             type="button"
             className="btn btn-teal btn-sm"
             onClick={() =>
-              downloadPdfResume(`${safeCandidateFilePrefix}_ATS_Updated_Resume.pdf`, exportReadyText)
+              downloadPdfResume(
+                `${safeCandidateFilePrefix}_${hasAppliedAutoFix ? 'ATS_Updated_Resume' : 'Resume'}.pdf`,
+                resumeText,
+              )
             }
           >
             <Download size={14} />
-            Download Updated PDF (.PDF)
+            {hasAppliedAutoFix ? 'Download Updated PDF (.PDF)' : 'Download Current PDF (.PDF)'}
           </button>
 
           <button
@@ -238,26 +250,15 @@ export function AtsAuditView({
             className="btn btn-hero-glass btn-sm"
             onClick={() =>
               downloadDocxResume(
-                `${safeCandidateFilePrefix}_ATS_Updated_Resume.docx`,
-                exportReadyText,
+                `${safeCandidateFilePrefix}_${hasAppliedAutoFix ? 'ATS_Updated_Resume' : 'Resume'}.docx`,
+                resumeText,
                 docxTemplate,
               )
             }
           >
             <Download size={14} />
-            Download Updated Word (.DOCX)
+            {hasAppliedAutoFix ? 'Download Updated Word (.DOCX)' : 'Download Current Word (.DOCX)'}
           </button>
-
-          {autoFixPreview.changed && (
-            <button
-              type="button"
-              className={`btn btn-sm ${previewMode === 'autofix' ? 'btn-primary' : ''}`}
-              onClick={() => setPreviewMode((m) => (m === 'autofix' ? 'plain' : 'autofix'))}
-            >
-              <Eye size={14} />
-              {previewMode === 'autofix' ? 'Showing Auto-Fixed Preview' : 'Preview Auto-Fixed Text'}
-            </button>
-          )}
         </div>
       </div>
 
@@ -457,18 +458,14 @@ export function AtsAuditView({
               <Eye size={17} color="var(--teal)" />
               {previewMode === 'redacted'
                 ? 'Fair-Screen PII-Redacted Preview'
-                : previewMode === 'autofix'
-                  ? 'ATS Auto-Fixed Resume Preview'
-                  : 'ATS Plain-Text Ingestion Simulator'}
+                : 'ATS Plain-Text Ingestion Simulator'}
             </h3>
             <span className="pill pill-muted">{parsed.wordCount} words</span>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
             {previewMode === 'redacted'
               ? 'Personal identifiers (name, email, phone, URLs, location) are masked for bias-free screening and safe external AI review.'
-              : previewMode === 'autofix'
-                ? 'Preview of your repaired ATS-friendly resume ready to apply or download as an updated .PDF / .DOCX file.'
-                : 'Legacy ATS parsers flatten PDFs into linear plain text. Verify your headings, dates, and bullets stay in logical reading order below.'}
+              : 'Legacy ATS parsers flatten PDFs into linear plain text. Verify your headings, dates, and bullets stay in logical reading order below.'}
           </p>
           <div className="pre-box" style={{ maxHeight: 430 }}>
             {activePreviewText}
