@@ -185,7 +185,7 @@ export function AtsAuditView({
               ATS Auto-Fix &amp; Updated Resume Download
             </h3>
             <p className="muted kpi-subtext" style={{ margin: '4px 0 0' }}>
-              Automatically repairs formatting hazards, missing sections, passive openers, pronouns/clichés, and exports an ATS-ready PDF or Word resume.
+              Click Auto-Fix below to repair formatting hazards, missing sections, passive openers, and pronouns/clichés, then download your updated PDF or Word resume.
             </p>
           </div>
           <div className="row-gap">
