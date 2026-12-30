@@ -1,7 +1,9 @@
-import { Download, History, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Award, Download, History, Printer, Trash2, TrendingUp } from 'lucide-react';
 import type { FullAnalysisReport, ResumeRevision } from '../types/resume';
 import type { DocxTemplateId } from '../utils/docxCodec';
 import { buildMarkdownReport, downloadDocxResume, downloadPdfResume, downloadTextFile } from '../utils/exportReport';
+import { renderScoreBadgeCanvas } from '../utils/scoreBadge';
 
 interface VersionTrackerViewProps {
   revisions: ResumeRevision[];
@@ -81,6 +83,17 @@ export function VersionTrackerView({
   const latest = revisions[revisions.length - 1];
   const deltaFit = first && latest ? latest.overallFitScore - first.overallFitScore : 0;
   const deltaAts = first && latest ? latest.atsScore - first.atsScore : 0;
+
+  const badgeCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [badgeUrl, setBadgeUrl] = useState('');
+
+  useEffect(() => {
+    if (!currentReport || !badgeCanvasRef.current) {
+      setBadgeUrl('');
+      return;
+    }
+    setBadgeUrl(renderScoreBadgeCanvas(badgeCanvasRef.current, currentReport));
+  }, [currentReport]);
 
   return (
     <div className="stack-md">
@@ -162,6 +175,38 @@ export function VersionTrackerView({
               <Printer size={14} /> Print / Save PDF
             </button>
           </div>
+        </div>
+      )}
+
+      {currentReport && (
+        <div className="card stack-sm no-print">
+          <div className="row-between">
+            <div>
+              <h3 className="card-title" style={{ margin: 0 }}>
+                <Award size={17} color="var(--accent)" />
+                Shareable ATS Score Card (.PNG Badge)
+              </h3>
+              <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+                Download a visual portfolio card showing your verified role fit, ATS score, and matched strengths.
+              </p>
+            </div>
+            {badgeUrl && (
+              <a
+                className="btn btn-sm btn-primary"
+                href={badgeUrl}
+                download={`${currentReport.parsed.contact.name.replace(/\s+/g, '_')}_ATS_ScoreCard.png`}
+              >
+                <Download size={14} /> Download PNG Score Card
+              </a>
+            )}
+          </div>
+          <canvas
+            ref={badgeCanvasRef}
+            width={600}
+            height={315}
+            className="score-badge-canvas"
+            aria-label="Shareable ATS Score Card Preview"
+          />
         </div>
       )}
 

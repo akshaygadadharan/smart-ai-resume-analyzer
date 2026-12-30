@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Calendar, Check, Copy, Download, FileText, MessageSquare, Mic, MicOff, RefreshCw, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Calendar, Check, Copy, Download, FileText, Mail, MessageSquare, Mic, MicOff, RefreshCw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import type { AnswerEvaluation, FullAnalysisReport, LlmConfig } from '../types/resume';
 import { evaluatePracticeAnswer, regenerateStudio } from '../api/client';
 import { downloadTextFile } from '../utils/exportReport';
@@ -31,6 +31,38 @@ export function CareerStudioView({
   const [listeningId, setListeningId] = useState<string | null>(null);
   const [studioError, setStudioError] = useState('');
   const recognitionRef = useRef<any>(null);
+
+  const initialColdEmail = useMemo(() => {
+    const candidateName = report.parsed.contact.name && report.parsed.contact.name !== 'Candidate'
+      ? report.parsed.contact.name
+      : 'Candidate';
+    const topSkills = report.match.matchedSkills.slice(0, 4).map((s) => s.skill).join(', ') || report.match.track.label;
+    const standout = report.parsed.allBullets.find((b) => /\d+%|\$\d|\d+x/i.test(b.text))?.text
+      || report.parsed.allBullets[0]?.text
+      || `delivered measurable projects in ${topSkills}`;
+    const contactLine = [report.parsed.contact.email, report.parsed.contact.phone, report.parsed.contact.linkedin]
+      .filter(Boolean)
+      .join(' | ');
+    return [
+      `Subject: Application for ${report.studio.targetRole} — ${candidateName} (${topSkills})`,
+      '',
+      'Hi Hiring Team,',
+      '',
+      `I am reaching out regarding the ${report.studio.targetRole} opening. With hands-on strength in ${topSkills}, I recently ${standout.charAt(0).toLowerCase()}${standout.slice(1).replace(/\.$/, '')}.`,
+      '',
+      `My background aligns closely with your requirements (${report.match.overallFitScore}/100 role-fit score), and I would welcome a quick 15-minute conversation to discuss how I can contribute right away.`,
+      '',
+      'Best regards,',
+      candidateName,
+      contactLine,
+    ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
+  }, [report]);
+
+  const [coldEmailDraft, setColdEmailDraft] = useState(initialColdEmail);
+
+  useEffect(() => {
+    setColdEmailDraft(initialColdEmail);
+  }, [initialColdEmail]);
 
   useEffect(() => {
     if (!activeTimerId) return undefined;
@@ -256,6 +288,45 @@ export function CareerStudioView({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Instant HR Cold Email Outreach Generator */}
+      <div className="card stack-sm">
+        <div className="row-between">
+          <div>
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Mail size={17} color="var(--accent)" />
+              Instant HR Cold Outreach Email
+            </h3>
+            <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+              Short, high-conversion recruiter email tailored from your standout bullet and matched JD skills.
+            </p>
+          </div>
+          <div className="row-gap">
+            <button
+              type="button"
+              className="btn btn-sm btn-teal"
+              onClick={() => copyText('cold-email', coldEmailDraft)}
+            >
+              {copiedId === 'cold-email' ? <Check size={13} /> : <Copy size={13} />}
+              {copiedId === 'cold-email' ? 'Copied Email' : 'Copy HR Email'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => downloadTextFile('hr-outreach-email.txt', coldEmailDraft)}
+            >
+              <Download size={13} /> Download .TXT
+            </button>
+          </div>
+        </div>
+        <textarea
+          aria-label="Editable HR Cold Outreach Email"
+          className="textarea"
+          style={{ minHeight: 155, fontFamily: 'inherit', fontSize: '0.85rem' }}
+          value={coldEmailDraft}
+          onChange={(e) => setColdEmailDraft(e.target.value)}
+        />
       </div>
 
       <div className="card stack-sm">

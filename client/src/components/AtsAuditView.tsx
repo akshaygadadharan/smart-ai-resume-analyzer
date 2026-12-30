@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   Download,
   Eye,
   EyeOff,
+  Play,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
@@ -40,6 +42,37 @@ export function AtsAuditView({
   );
   const [copiedText, setCopiedText] = useState(false);
   const [appliedBanner, setAppliedBanner] = useState('');
+  const [scanStage, setScanStage] = useState<number>(3);
+  const scanTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      scanTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const replaySixSecondScan = () => {
+    scanTimersRef.current.forEach((id) => window.clearTimeout(id));
+    scanTimersRef.current = [];
+    setScanStage(1);
+    const t1 = window.setTimeout(() => setScanStage(2), 1400);
+    const t2 = window.setTimeout(() => setScanStage(3), 2800);
+    scanTimersRef.current = [t1, t2];
+  };
+
+  const dualRubric = useMemo(() => {
+    const corporateScore = atsAudit.atsScore;
+    const projectBonus = parsed.projects.length > 0 ? 100 : 40;
+    const eduBonus = parsed.education.length > 0 ? 100 : 40;
+    const certBonus = parsed.certifications.length > 0 ? 100 : 60;
+    const skillsBonus = parsed.skills.length >= 6 ? 95 : Math.min(90, parsed.skills.length * 14);
+    const academicScore = Math.round(
+      corporateScore * 0.45 + projectBonus * 0.2 + eduBonus * 0.15 + certBonus * 0.1 + skillsBonus * 0.1,
+    );
+    return { corporateScore, academicScore };
+  }, [atsAudit.atsScore, parsed]);
+
+  const dateMarksCount = (parsed.rawText.match(/\b(19|20)\d{2}\b/g) || []).length;
 
   const matchedSkills = useMemo(
     () => match.matchedSkills.map((s) => s.skill),
@@ -228,6 +261,81 @@ export function AtsAuditView({
         </div>
       </div>
 
+      {/* 6-Second Recruiter Scan Simulator + Corporate vs Student/Academic CV Rubric */}
+      <div className="grid-2">
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h3 className="card-title" style={{ margin: 0 }}>
+              <Clock size={17} color="var(--teal)" />
+              6-Second Recruiter Eye-Scan Simulator
+            </h3>
+            <button type="button" className="btn btn-sm btn-hero-glass" onClick={replaySixSecondScan}>
+              <Play size={13} /> Replay 6s Scan
+            </button>
+          </div>
+          <p className="muted kpi-subtext" style={{ margin: 0 }}>
+            Simulates what hiring managers notice during their initial 6-second skim.
+          </p>
+          <div className="stack-sm">
+            <div className={`recruiter-scan-step ${scanStage >= 1 ? 'is-active' : ''}`}>
+              <div className="row-between">
+                <strong style={{ fontSize: '0.84rem' }}>0–2s · Identity &amp; Role Header</strong>
+                <span className={`pill ${parsed.contact.name !== 'Candidate' && parsed.contact.email ? 'pill-green' : 'pill-amber'}`}>
+                  {parsed.contact.name !== 'Candidate' && parsed.contact.email ? 'Clear Signal' : 'Needs Contact'}
+                </span>
+              </div>
+              <div className="muted kpi-subtext">
+                {parsed.contact.name} · {parsed.contact.email || 'Missing email'} · Track: {match.track.label}
+              </div>
+            </div>
+            <div className={`recruiter-scan-step ${scanStage >= 2 ? 'is-active' : ''}`}>
+              <div className="row-between">
+                <strong style={{ fontSize: '0.84rem' }}>2–4s · Role Progression &amp; Tenure Dates</strong>
+                <span className={`pill ${dateMarksCount >= 2 ? 'pill-green' : 'pill-amber'}`}>
+                  {dateMarksCount} date mark(s)
+                </span>
+              </div>
+              <div className="muted kpi-subtext">
+                {parsed.experience.length} role block(s) · {parsed.projects.length} project(s) · {parsed.totalYearsExperience} yrs tracked
+              </div>
+            </div>
+            <div className={`recruiter-scan-step ${scanStage >= 3 ? 'is-active' : ''}`}>
+              <div className="row-between">
+                <strong style={{ fontSize: '0.84rem' }}>4–6s · Impact Proof &amp; Skills</strong>
+                <span className={`pill ${atsAudit.metrics.metricBulletCount >= 3 ? 'pill-green' : 'pill-amber'}`}>
+                  {atsAudit.metrics.metricBulletCount} metric bullet(s)
+                </span>
+              </div>
+              <div className="muted kpi-subtext">
+                Top matched: {matchedSkills.slice(0, 4).join(', ') || 'None yet'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card stack-sm">
+          <h3 className="card-title" style={{ margin: 0 }}>
+            <Sparkles size={17} color="var(--accent)" />
+            Dual-Rubric Benchmark (Corporate vs. Student/Academic CV)
+          </h3>
+          <p className="muted kpi-subtext" style={{ margin: 0 }}>
+            Compare readiness across industry hiring rubrics and campus/academic CV evaluation.
+          </p>
+          <div className="grid-2">
+            <div className="rubric-tile is-primary">
+              <span className="kpi-label">Corporate Industry ATS</span>
+              <strong className="kpi-value">{dualRubric.corporateScore}/100</strong>
+              <span className="kpi-subtext">Prioritizes action verbs, metrics &amp; JD fit.</span>
+            </div>
+            <div className="rubric-tile">
+              <span className="kpi-label">Student / Academic CV</span>
+              <strong className="kpi-value">{dualRubric.academicScore}/100</strong>
+              <span className="kpi-subtext">Weights projects, education, certs &amp; core skills.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="card stack-sm">
         <div className="row-between">
           <h3 className="card-title" style={{ margin: 0 }}>
@@ -343,7 +451,7 @@ export function AtsAuditView({
           })}
         </div>
 
-        <div className="card stack-sm">
+      <div className="card stack-sm">
           <div className="row-between">
             <h3 className="card-title" style={{ margin: 0 }}>
               <Eye size={17} color="var(--teal)" />
